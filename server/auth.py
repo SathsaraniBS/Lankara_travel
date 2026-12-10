@@ -58,6 +58,11 @@ class UserResponse(BaseModel):
     created_at: datetime
 
 
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone_number: Optional[str] = None
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -228,6 +233,22 @@ async def login(
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
     """Currently logged-in user profile data return ."""
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_me(
+    updates: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if updates.full_name is not None:
+        current_user.full_name = updates.full_name
+    if updates.phone_number is not None:
+        current_user.phone_number = updates.phone_number
+
+    await db.commit()
+    await db.refresh(current_user)
     return current_user
 
 
