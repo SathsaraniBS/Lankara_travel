@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
-import Image from "next/image";
+import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   User,
   Compass,
@@ -10,37 +11,37 @@ import {
   Settings,
   Mail,
   MapPin,
-  Edit2,
-  Upload,
   Calendar,
   Send,
   ChevronRight,
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
+import ProfileEditorClient from "./ProfileEditorClient";
 
-interface Trip {
+export interface TripItem {
   id: string;
   title: string;
   location: string;
   date: string;
-  status: "Completed" | "Planned" | "Cancelled";
-  image: string;
+  status: string;
+  image?: string;
 }
 
-interface FavoriteDestination {
+export interface FavoriteItem {
   id: string;
   name: string;
-  image: string;
+  slug?: string;
+  image?: string;
 }
 
-interface UserProfile {
+export interface UserProfileData {
   id: string;
   full_name: string;
   email: string;
   phone_number?: string;
   location?: string;
   bio?: string;
-  role?: string;
+  role: string;
   avatar_url?: string;
   stats: {
     trips_planned: number;
@@ -48,104 +49,114 @@ interface UserProfile {
     reviews_written: number;
     favorite_places: number;
   };
-  recent_trips: Trip[];
-  favorites: FavoriteDestination[];
+  recent_trips: TripItem[];
+  favorites: FavoriteItem[];
 }
 
-const fallbackProfile: UserProfile = {
-  id: "usr-1",
-  full_name: "Sanduni Sathsarani",
-  email: "s209bandara@gmail.com",
-  phone_number: "+94 71 234 5678",
-  location: "Colombo, Sri Lanka",
-  bio: "Traveling is not just about places, it's about the people, culture and stories that stay with you forever.",
-  role: "Traveler",
-  avatar_url: "/images/colombo.jpg",
-  stats: {
-    trips_planned: 12,
-    destinations_visited: 8,
-    reviews_written: 5,
-    favorite_places: 32,
-  },
-  recent_trips: [
-    {
-      id: "t1",
-      title: "Cultural Triangle Tour",
-      location: "Sigiriya",
-      date: "12 Apr 2025 - 16 Apr 2025",
-      status: "Completed",
-      image: "/images/sigiriya.jpg",
-    },
-    {
-      id: "t2",
-      title: "Beach Getaway",
-      location: "Mirissa",
-      date: "5 Mar 2025 - 8 Mar 2025",
-      status: "Completed",
-      image: "/images/unawatuna.jpg",
-    },
-    {
-      id: "t3",
-      title: "Hill Country Adventure",
-      location: "Ella",
-      date: "10 Jan 2025 - 22 Jan 2025",
-      status: "Completed",
-      image: "/images/ella.jpg",
-    },
-    {
-      id: "t4",
-      title: "City Explorer",
-      location: "Colombo",
-      date: "10 Dec 2024 - 12 Dec 2024",
-      status: "Completed",
-      image: "/images/colombo.jpg",
-    },
-  ],
-  favorites: [
-    { id: "f1", name: "Sigiriya", image: "/images/sigiriya.jpg" },
-    { id: "f2", name: "Ella", image: "/images/ella.jpg" },
-    { id: "f3", name: "Mirissa", image: "/images/unawatuna.jpg" },
-    { id: "f4", name: "Kandy", image: "/images/Kandy.jpg" },
-  ],
-};
+const API_ORIGIN = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-async function getUserProfile(token: string): Promise<UserProfile> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-
+async function fetchCurrentUser(token: string): Promise<UserProfileData | null> {
   try {
-    const res = await fetch(`${apiUrl}/api/auth/me`, {
+    const res = await fetch(`${API_ORIGIN}/api/auth/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
       cache: "no-store",
     });
 
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        ...fallbackProfile,
-        id: data.id || fallbackProfile.id,
-        full_name: data.full_name || fallbackProfile.full_name,
-        email: data.email || fallbackProfile.email,
-        phone_number: data.phone_number || fallbackProfile.phone_number,
-        role: data.is_admin ? "Admin" : "Traveler",
-        stats: data.stats || fallbackProfile.stats,
-        recent_trips: data.recent_trips?.length ? data.recent_trips : fallbackProfile.recent_trips,
-        favorites: data.favorites?.length ? data.favorites : fallbackProfile.favorites,
-      };
+    if (res.status === 401 || res.status === 403) {
+      return null;
     }
-    return fallbackProfile;
-  } catch (error) {
-    console.warn("Backend fetch failed, using fallback profile UI:", error);
-    return fallbackProfile;
+
+    if (!res.ok) {
+      throw new Error(`Failed to load profile (${res.status})`);
+    }
+
+    const user = await res.json();
+
+    // Optionally fetch real bookings if available
+    let trips: TripItem[] = [];
+    try {
+      const bookingsRes = await fetch(`${API_ORIGIN}/api/bookings`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (bookingsRes.ok) {
+        const bookingsData = await bookingsRes.json();
+        const list = Array.isArray(bookingsData)
+          ? bookingsData
+          : Array.isArray(bookingsData?.items)
+          ? bookingsData.items
+          : [];
+
+        trips = list.slice(0, 4).map((b: any, idx: number) => ({
+          id: String(b.id ?? idx),
+          title: b.title || b.hotel_name || b.package_name || "Trip Booking",
+          location: b.location || b.destination || "Sri Lanka",
+          date:
+            b.check_in && b.check_out
+              ? `${b.check_in} - ${b.check_out}`
+              : b.created_at
+              ? new Date(b.created_at).toLocaleDateString()
+              : "Scheduled",
+          status: b.status || "Planned",
+          image: b.image || "/images/sigiriya.jpg",
+        }));
+      }
+    } catch {
+      trips = [];
+    }
+
+    const favorites: FavoriteItem[] = Array.isArray(user.favorites)
+      ? user.favorites.map((f: any, idx: number) => ({
+          id: String(f.id ?? idx),
+          name: f.name || f.title || "Destination",
+          slug: f.slug,
+          image: f.image || "/images/colombo.jpg",
+        }))
+      : [];
+
+    return {
+      id: String(user.id ?? ""),
+      full_name: user.full_name || user.name || "Traveler",
+      email: user.email || "",
+      phone_number: user.phone_number || "",
+      location: user.location || "",
+      bio: user.bio || "",
+      role: user.role || (user.is_admin ? "Admin" : "Traveler"),
+      avatar_url: user.avatar_url || "/images/colombo.jpg",
+      stats: {
+        trips_planned: Number(user.stats?.trips_planned ?? trips.length ?? 0),
+        destinations_visited: Number(user.stats?.destinations_visited ?? 0),
+        reviews_written: Number(user.stats?.reviews_written ?? 0),
+        favorite_places: Number(user.stats?.favorite_places ?? favorites.length ?? 0),
+      },
+      recent_trips: trips,
+      favorites,
+    };
+  } catch (err) {
+    console.error("Profile fetch error:", err);
+    return null;
   }
 }
 
 export default async function ProfilePage() {
   const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value || cookieStore.get("token")?.value;
+  const token =
+    cookieStore.get("access_token")?.value ||
+    cookieStore.get("token")?.value ||
+    "";
 
-  const profile = token ? await getUserProfile(token) : fallbackProfile;
+  if (!token) {
+    redirect("/login?next=/profile");
+  }
+
+  const profile = await fetchCurrentUser(token);
+
+  if (!profile) {
+    redirect("/login?next=/profile");
+  }
 
   return (
     <div className="min-h-screen bg-[#faf9f6] text-gray-800 font-sans flex flex-col justify-between">
@@ -186,7 +197,6 @@ export default async function ProfilePage() {
         {/* Main Profile Layout */}
         <main className="max-w-7xl mx-auto px-6 -mt-10 relative z-20 pb-16 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
             {/* Left Sidebar Menu */}
             <div className="lg:col-span-3 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-1">
               <Link
@@ -196,10 +206,10 @@ export default async function ProfilePage() {
                 <User className="w-4 h-4 text-emerald-700" /> Profile
               </Link>
               <Link
-                href="#trips"
+                href="/bookings"
                 className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50 text-xs font-medium transition"
               >
-                <Compass className="w-4 h-4 text-gray-400" /> My Trips
+                <Compass className="w-4 h-4 text-gray-400" /> My Bookings
               </Link>
               <Link
                 href="#favorites"
@@ -208,41 +218,23 @@ export default async function ProfilePage() {
                 <Heart className="w-4 h-4 text-gray-400" /> Favorites
               </Link>
               <Link
-                href="#"
+                href="/planning-a-trip"
                 className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50 text-xs font-medium transition"
               >
-                <Star className="w-4 h-4 text-gray-400" /> Reviews
+                <Bookmark className="w-4 h-4 text-gray-400" /> Plan a Trip
               </Link>
               <Link
-                href="#"
+                href="#edit-profile"
                 className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50 text-xs font-medium transition"
               >
-                <Bookmark className="w-4 h-4 text-gray-400" /> Saved Places
+                <Settings className="w-4 h-4 text-gray-400" /> Edit Details
               </Link>
-              <Link
-                href="#"
-                className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50 text-xs font-medium transition"
-              >
-                <Settings className="w-4 h-4 text-gray-400" /> Settings
-              </Link>
-
-              {/* Decorative Card */}
-              <div className="pt-6">
-                <div className="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100 text-center space-y-2">
-                  <span className="font-serif italic text-emerald-900 text-xs font-medium block">
-                    Explore Sri Lanka ♡
-                  </span>
-                </div>
-              </div>
             </div>
 
-            {/* Middle & Right Content */}
+            {/* Right Content */}
             <div className="lg:col-span-9 space-y-8">
-              
-              {/* Top Row: User Card & Travel Stats */}
+              {/* User Card & Stats */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                
-                {/* User Main Details */}
                 <div className="md:col-span-7 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-5">
                   <div className="relative w-20 h-20 rounded-full overflow-hidden shrink-0 border-2 border-emerald-600">
                     <Image
@@ -268,18 +260,22 @@ export default async function ProfilePage() {
                       {profile.email}
                     </p>
 
-                    <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-700" />
-                      {profile.location}
-                    </p>
+                    {profile.location && (
+                      <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-700" />
+                        {profile.location}
+                      </p>
+                    )}
 
-                    <p className="text-xs text-gray-600 italic pt-1 border-t border-gray-100 leading-relaxed">
-                      &quot;{profile.bio}&quot;
-                    </p>
+                    {profile.bio && (
+                      <p className="text-xs text-gray-600 italic pt-1 border-t border-gray-100 leading-relaxed">
+                        &quot;{profile.bio}&quot;
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {/* Travel Stats Grid */}
+                {/* Real Travel Stats */}
                 <div className="md:col-span-5 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                   <h3 className="font-serif font-bold text-gray-900 text-sm flex items-center gap-2">
                     📊 Travel Stats
@@ -292,7 +288,7 @@ export default async function ProfilePage() {
                         <div className="text-lg font-bold text-gray-900 leading-tight">
                           {profile.stats.trips_planned}
                         </div>
-                        <div className="text-[10px] text-gray-500">Trips Planned</div>
+                        <div className="text-[10px] text-gray-500">Trips / Bookings</div>
                       </div>
                     </div>
 
@@ -329,259 +325,190 @@ export default async function ProfilePage() {
                 </div>
               </div>
 
-              {/* Edit Profile & Photo Upload Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                
-                {/* Edit Profile Form Card */}
-                <div className="md:col-span-8 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                    <div>
-                      <h3 className="font-serif font-bold text-gray-900 text-sm flex items-center gap-2">
-                        <Edit2 className="w-4 h-4 text-emerald-800" />
-                        Edit Profile
-                      </h3>
-                      <p className="text-[11px] text-gray-400">Update your personal information and profile details.</p>
-                    </div>
-                    <button className="px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs rounded-lg transition flex items-center gap-1 cursor-pointer">
-                      <Edit2 className="w-3 h-3" /> Edit
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="space-y-1">
-                      <label className="text-gray-500 font-medium">Full Name</label>
-                      <input
-                        type="text"
-                        defaultValue={profile.full_name}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-gray-800 focus:outline-none focus:border-emerald-600"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-gray-500 font-medium">Email Address</label>
-                      <input
-                        type="email"
-                        defaultValue={profile.email}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-gray-800 focus:outline-none focus:border-emerald-600"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-gray-500 font-medium">Phone Number</label>
-                      <input
-                        type="text"
-                        defaultValue={profile.phone_number || ""}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-gray-800 focus:outline-none focus:border-emerald-600"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-gray-500 font-medium">Location</label>
-                      <input
-                        type="text"
-                        defaultValue={profile.location}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-gray-800 focus:outline-none focus:border-emerald-600"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-gray-500 font-medium">Bio</label>
-                      <textarea
-                        rows={2}
-                        defaultValue={profile.bio}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-gray-800 focus:outline-none focus:border-emerald-600 resize-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Add Photo Card */}
-                <div className="md:col-span-4 relative rounded-2xl overflow-hidden min-h-[220px] bg-slate-900 p-6 text-white flex flex-col justify-between">
-                  <Image
-                    src="/images/sigiriya.jpg"
-                    alt="Add Photo"
-                    fill
-                    className="object-cover opacity-30"
-                  />
-                  <div className="relative z-10 space-y-1">
-                    <span className="text-amber-400 text-xs font-semibold uppercase tracking-widest flex items-center gap-1">
-                      <Upload className="w-3.5 h-3.5" /> Add a profile photo
-                    </span>
-                    <p className="text-xs text-gray-200 leading-relaxed">
-                      Show the world your travel spirit! Upload a photo and let others know who you are.
-                    </p>
-                  </div>
-
-                  <button className="relative z-10 w-fit px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm mt-4 cursor-pointer">
-                    Upload Photo →
-                  </button>
-                </div>
+              {/* Interactive Edit Form */}
+              <div id="edit-profile">
+                <ProfileEditorClient initialProfile={profile} />
               </div>
 
-              {/* Recent Trips Section */}
+              {/* Recent Trips / Bookings */}
               <div id="trips" className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-serif font-bold text-gray-900 text-lg flex items-center gap-2">
-                      <Compass className="w-5 h-5 text-emerald-800" /> Recent Trips
+                      <Compass className="w-5 h-5 text-emerald-800" /> Recent Bookings & Trips
                     </h3>
-                    <p className="text-xs text-gray-500">Your latest travel adventures with Lankara Travels.</p>
+                    <p className="text-xs text-gray-500">Live records linked to your account.</p>
                   </div>
                   <Link
-                    href="/planning-a-trip"
+                    href="/bookings"
                     className="text-xs text-emerald-800 font-semibold hover:underline flex items-center gap-1"
                   >
-                    View All Trips →
+                    View All Bookings →
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                  {profile.recent_trips.map((trip) => (
-                    <div
-                      key={trip.id}
-                      className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition group"
-                    >
-                      <div className="relative h-32 w-full overflow-hidden">
-                        <Image
-                          src={trip.image}
-                          alt={trip.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition duration-300"
-                        />
-                      </div>
-                      <div className="p-3 space-y-1.5">
-                        <div className="flex items-center gap-1 text-[10px] text-gray-500">
-                          <MapPin className="w-3 h-3 text-emerald-700" />
-                          <span>{trip.location}</span>
-                        </div>
-                        <h4 className="font-semibold text-gray-900 text-xs leading-snug">{trip.title}</h4>
-                        <p className="text-[10px] text-gray-400 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {trip.date}
-                        </p>
-                        <div className="pt-2">
-                          <span className="bg-emerald-50 text-emerald-800 text-[9px] font-semibold px-2 py-0.5 rounded">
-                            {trip.status}
-                          </span>
-                        </div>
-                      </div>
+                {profile.recent_trips.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center space-y-2">
+                    <p className="text-sm font-semibold text-gray-700">No trips or bookings yet</p>
+                    <p className="text-xs text-gray-400">
+                      Start planning a trip or explore destinations to create your first booking.
+                    </p>
+                    <div className="pt-2">
+                      <Link
+                        href="/planning-a-trip"
+                        className="inline-block px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold rounded-xl transition"
+                      >
+                        Plan Your Trip →
+                      </Link>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    {profile.recent_trips.map((trip) => (
+                      <div
+                        key={trip.id}
+                        className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition group"
+                      >
+                        <div className="relative h-32 w-full overflow-hidden">
+                          <Image
+                            src={trip.image || "/images/sigiriya.jpg"}
+                            alt={trip.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition duration-300"
+                          />
+                        </div>
+                        <div className="p-3 space-y-1.5">
+                          <div className="flex items-center gap-1 text-[10px] text-gray-500">
+                            <MapPin className="w-3 h-3 text-emerald-700" />
+                            <span>{trip.location}</span>
+                          </div>
+                          <h4 className="font-semibold text-gray-900 text-xs leading-snug">
+                            {trip.title}
+                          </h4>
+                          <p className="text-[10px] text-gray-400 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" /> {trip.date}
+                          </p>
+                          <div className="pt-2">
+                            <span className="bg-emerald-50 text-emerald-800 text-[9px] font-semibold px-2 py-0.5 rounded">
+                              {trip.status}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Favorites & Quick Links Grid */}
+              {/* Favorites & Quick Links */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                
-                {/* Favorite Destinations */}
-                <div id="favorites" className="md:col-span-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+                <div
+                  id="favorites"
+                  className="md:col-span-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4"
+                >
                   <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                     <div>
                       <h3 className="font-serif font-bold text-gray-900 text-sm flex items-center gap-2">
                         <Heart className="w-4 h-4 text-rose-500" /> Favorite Destinations
                       </h3>
-                      <p className="text-[10px] text-gray-400">Places you love</p>
+                      <p className="text-[10px] text-gray-400">Saved destinations from your profile</p>
                     </div>
-                    <Link href="/destinations" className="text-[10px] text-emerald-800 font-semibold hover:underline">
-                      View All →
+                    <Link
+                      href="/destinations"
+                      className="text-[10px] text-emerald-800 font-semibold hover:underline"
+                    >
+                      Explore All →
                     </Link>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-3">
-                    {profile.favorites.map((fav) => (
-                      <div key={fav.id} className="text-center space-y-1 group cursor-pointer">
-                        <div className="relative h-16 w-full rounded-xl overflow-hidden border border-gray-100">
-                          <Image
-                            src={fav.image}
-                            alt={fav.name}
-                            fill
-                            className="object-cover group-hover:scale-105 transition"
-                          />
-                        </div>
-                        <p className="text-[10px] font-semibold text-gray-800">{fav.name}</p>
-                      </div>
-                    ))}
-                  </div>
+                  {profile.favorites.length === 0 ? (
+                    <p className="text-xs text-gray-400 py-4">
+                      No saved favorites yet. Browse{" "}
+                      <Link href="/destinations" className="text-emerald-800 underline">
+                        destinations
+                      </Link>{" "}
+                      to save places.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-4 gap-3">
+                      {profile.favorites.map((fav) => (
+                        <Link
+                          key={fav.id}
+                          href={fav.slug ? `/destinations/${fav.slug}` : "/destinations"}
+                          className="text-center space-y-1 group"
+                        >
+                          <div className="relative h-16 w-full rounded-xl overflow-hidden border border-gray-100">
+                            <Image
+                              src={fav.image || "/images/colombo.jpg"}
+                              alt={fav.name}
+                              fill
+                              className="object-cover group-hover:scale-105 transition"
+                            />
+                          </div>
+                          <p className="text-[10px] font-semibold text-gray-800 truncate">
+                            {fav.name}
+                          </p>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Quick Links */}
                 <div className="md:col-span-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                   <div className="pb-2 border-b border-gray-100">
                     <h3 className="font-serif font-bold text-gray-900 text-sm flex items-center gap-2">
                       <Send className="w-4 h-4 text-emerald-800" /> Quick Links
                     </h3>
-                    <p className="text-[10px] text-gray-400">Get quick access to your account options</p>
+                    <p className="text-[10px] text-gray-400">Direct navigation to key workflows</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <Link
-                      href="#trips"
+                      href="/bookings"
                       className="p-3 bg-gray-50 rounded-xl hover:bg-emerald-50 transition flex items-center justify-between group border border-gray-100"
                     >
                       <div>
-                        <p className="font-semibold text-gray-900 text-xs">My Trips</p>
-                        <p className="text-[10px] text-gray-400">View booked trips</p>
+                        <p className="font-semibold text-gray-900 text-xs">My Bookings</p>
+                        <p className="text-[10px] text-gray-400">Manage reservations</p>
                       </div>
                       <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition" />
                     </Link>
 
                     <Link
-                      href="#favorites"
+                      href="/destinations"
                       className="p-3 bg-gray-50 rounded-xl hover:bg-emerald-50 transition flex items-center justify-between group border border-gray-100"
                     >
                       <div>
-                        <p className="font-semibold text-gray-900 text-xs">Favorites</p>
-                        <p className="text-[10px] text-gray-400">Saved plans</p>
+                        <p className="font-semibold text-gray-900 text-xs">Destinations</p>
+                        <p className="text-[10px] text-gray-400">Browse Sri Lanka</p>
                       </div>
                       <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition" />
                     </Link>
 
                     <Link
-                      href="#"
+                      href="/planning-a-trip"
                       className="p-3 bg-gray-50 rounded-xl hover:bg-emerald-50 transition flex items-center justify-between group border border-gray-100"
                     >
                       <div>
-                        <p className="font-semibold text-gray-900 text-xs">Reviews</p>
-                        <p className="text-[10px] text-gray-400">Your travel reviews</p>
+                        <p className="font-semibold text-gray-900 text-xs">Trip Planner</p>
+                        <p className="text-[10px] text-gray-400">Build itinerary</p>
                       </div>
                       <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition" />
                     </Link>
 
                     <Link
-                      href="#"
+                      href="/explore-3d"
                       className="p-3 bg-gray-50 rounded-xl hover:bg-emerald-50 transition flex items-center justify-between group border border-gray-100"
                     >
                       <div>
-                        <p className="font-semibold text-gray-900 text-xs">Settings</p>
-                        <p className="text-[10px] text-gray-400">Account preferences</p>
+                        <p className="font-semibold text-gray-900 text-xs">3D Explorer</p>
+                        <p className="text-[10px] text-gray-400">Interactive maps</p>
                       </div>
                       <ChevronRight className="w-4 h-4 text-gray-400 group-hover:translate-x-0.5 transition" />
                     </Link>
                   </div>
                 </div>
               </div>
-
-              {/* Bottom CTA Plan Banner */}
-              <div className="relative rounded-2xl overflow-hidden p-6 text-white bg-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <Image
-                  src="/images/unawatuna.jpg"
-                  alt="CTA Banner"
-                  fill
-                  className="object-cover opacity-25"
-                />
-                <div className="relative z-10 space-y-1">
-                  <h4 className="text-xl font-serif font-bold">Let&apos;s Plan Your Next Adventure</h4>
-                  <p className="text-xs text-gray-300">
-                    Discover new places, experience amazing cultures and create memories that last a lifetime.
-                  </p>
-                </div>
-                <Link
-                  href="/planning-a-trip"
-                  className="relative z-10 bg-amber-400 hover:bg-amber-500 text-gray-900 text-xs font-semibold px-5 py-2.5 rounded-full transition shadow-md shrink-0"
-                >
-                  Plan My Trip →
-                </Link>
-              </div>
-
             </div>
           </div>
         </main>
