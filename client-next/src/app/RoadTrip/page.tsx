@@ -39,7 +39,7 @@ const featuredRoadTrips: RoadTripCard[] = [
     duration: "1-2 days",
     distance: "130 km",
     image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      "/images/galle.jpg",
   },
   {
     id: "2",
@@ -49,7 +49,7 @@ const featuredRoadTrips: RoadTripCard[] = [
     duration: "2-3 days",
     distance: "180 km",
     image:
-      "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=800&q=80",
+      "/images/ella.jpg",
   },
   {
     id: "3",
@@ -59,7 +59,7 @@ const featuredRoadTrips: RoadTripCard[] = [
     duration: "2-3 days",
     distance: "280 km",
     image:
-      "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=800&q=80",
+      "/images/yala.jpeg",
   },
   {
     id: "4",
@@ -69,7 +69,7 @@ const featuredRoadTrips: RoadTripCard[] = [
     duration: "1-2 days",
     distance: "150 km",
     image:
-      "https://images.unsplash.com/photo-1588598056926-d6215715a201?auto=format&fit=crop&w=800&q=80",
+      "/images/sigiriya.jpg",
   },
 ];
 
@@ -90,7 +90,7 @@ export default function RoadTripPage() {
       {/* Hero Section */}
       <section className="relative w-full h-[500px] sm:h-[560px] bg-stone-900 overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1920&q=80"
+          src="/images/road-trip.png"
           alt="Scenic Road Trip Driving in Sri Lanka"
           fill
           priority
@@ -319,7 +319,7 @@ export default function RoadTripPage() {
           {/* Left Decorative Image Box */}
           <div className="lg:col-span-4 relative rounded-2xl overflow-hidden shadow-md min-h-[340px] flex flex-col justify-end p-6 text-white group">
             <Image
-              src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80"
+              src="/images/road-trip.png"
               alt="Jeep Driving along Coconut Palms"
               fill
               sizes="(max-width: 1024px) 100vw, 33vw"
@@ -537,7 +537,7 @@ export default function RoadTripPage() {
       {/* CTA Section */}
       <section className="relative w-full py-16 bg-stone-900 text-white overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1920&q=80"
+          src="/images/road-trip.png"
           alt="Road trip highway through Sri Lanka"
           fill
           sizes="100vw"

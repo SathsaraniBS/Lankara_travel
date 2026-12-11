@@ -56,7 +56,7 @@ const familyDestinations: DestinationCard[] = [
     tags: ["Water Sports", "Beach Resorts", "Family Friendly"],
     price: 60,
     image:
-      "https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=800&q=80",
+      "/images/bentota.jxl",
   },
   {
     id: "2",
@@ -66,7 +66,7 @@ const familyDestinations: DestinationCard[] = [
     tags: ["Safari", "Wildlife", "Nature Trails"],
     price: 45,
     image:
-      "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=800&q=80",
+      "/images/udawalawa.jpeg",
   },
   {
     id: "3",
@@ -76,7 +76,7 @@ const familyDestinations: DestinationCard[] = [
     tags: ["Hiking", "Tea Gardens", "Scenic Views"],
     price: 50,
     image:
-      "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=800&q=80",
+      "/images/ella.jpg",
   },
   {
     id: "4",
@@ -86,7 +86,7 @@ const familyDestinations: DestinationCard[] = [
     tags: ["Temple", "Culture", "Botanical Gardens"],
     price: 40,
     image:
-      "https://images.unsplash.com/photo-1588598056926-d6215715a201?auto=format&fit=crop&w=800&q=80",
+      "/images/kandy.jpg",
   },
   {
     id: "5",
@@ -96,7 +96,7 @@ const familyDestinations: DestinationCard[] = [
     tags: ["Snorkeling", "Whale Watching", "Beach"],
     price: 55,
     image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      "/images/mirissa.webp",
   },
 ];
 
