@@ -109,7 +109,7 @@ const familyTestimonials: TestimonialCard[] = [
     location: "Colombo, Sri Lanka",
     rating: 5,
     avatar:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+      "/images/family-trip3.jpg",
   },
   {
     id: "2",
@@ -163,7 +163,7 @@ export default function FamilyTripPage() {
         {/* Hero Section */}
         <section className="relative w-full h-[500px] sm:h-[560px] bg-stone-900 overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=1920&q=80"
+            src="/images/family-trip3.jpg"
             alt="Happy Family Exploring Sri Lanka"
             fill
             priority

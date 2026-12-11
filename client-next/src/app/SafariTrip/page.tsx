@@ -62,7 +62,7 @@ const safariDestinations: SafariDestination[] = [
     season: "All Seasons",
     price: 45,
     image:
-      "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=800&q=80",
+      "/images/yala.jpeg",
   },
   {
     id: "2",
@@ -73,7 +73,7 @@ const safariDestinations: SafariDestination[] = [
     season: "Best: Feb–Oct",
     price: 50,
     image:
-      "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=800&q=80",
+      "/images/wilpattu.webp",
   },
   {
     id: "3",
@@ -84,7 +84,7 @@ const safariDestinations: SafariDestination[] = [
     season: "Best: Jul–Sep",
     price: 40,
     image:
-      "https://images.unsplash.com/photo-1581852017103-68ac65514cf7?auto=format&fit=crop&w=800&q=80",
+      "/images/minneriya.webp",
   },
   {
     id: "4",
@@ -95,7 +95,7 @@ const safariDestinations: SafariDestination[] = [
     season: "Best: Nov–Apr",
     price: 35,
     image:
-      "https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=800&q=80",
+      "/images/bundala.webp",
   },
 ];
 
@@ -105,35 +105,35 @@ const wildlifeCategories: WildlifeCategory[] = [
     name: "Elephants",
     tripsCount: "4 trips",
     image:
-      "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=300&q=80",
+      "/images/elephants.png",
   },
   {
     id: "leopards",
     name: "Leopards",
     tripsCount: "3 trips",
     image:
-      "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=300&q=80",
+      "/images/leopards.jpg",
   },
   {
     id: "birds",
     name: "Birds",
     tripsCount: "6 trips",
     image:
-      "https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=300&q=80",
+      "/images/bird.jpg",
   },
   {
     id: "sloth-bears",
     name: "Sloth Bears",
     tripsCount: "2 trips",
     image:
-      "https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?auto=format&fit=crop&w=300&q=80",
+      "/images/bear.jpg",
   },
   {
     id: "crocodiles",
     name: "Crocodiles",
     tripsCount: "2 trips",
     image:
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=300&q=80",
+      "/images/crocodile.jpg",
   },
 ];
 
@@ -204,7 +204,7 @@ export default function SafariTripPage() {
       {/* Hero Section */}
       <section className="relative w-full h-[500px] sm:h-[560px] bg-stone-900 overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=1920&q=80"
+          src="/images/safari-trip.jpg"
           alt="Elephant in Sri Lanka Safari"
           fill
           priority
