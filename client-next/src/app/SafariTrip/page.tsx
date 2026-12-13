@@ -147,7 +147,7 @@ const safariExperiences: SafariExperience[] = [
     tag2: "Minneriya",
     price: 60,
     image:
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80",
+      "/images/Minneriya.webp",
   },
   {
     id: "2",
@@ -158,7 +158,7 @@ const safariExperiences: SafariExperience[] = [
     tag2: "Yala",
     price: 75,
     image:
-      "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80",
+      "/images/yala.jpeg",
   },
   {
     id: "3",
@@ -169,7 +169,7 @@ const safariExperiences: SafariExperience[] = [
     tag2: "Balapitiya",
     price: 45,
     image:
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+      "/images/madu-river-safari.jpg",
   },
   {
     id: "4",
@@ -180,7 +180,7 @@ const safariExperiences: SafariExperience[] = [
     tag2: "Udawalawe",
     price: 40,
     image:
-      "https://images.unsplash.com/photo-1581852017103-68ac65514cf7?auto=format&fit=crop&w=800&q=80",
+      "/images/udawalawa.jpeg",
   },
 ];
 
@@ -449,7 +449,7 @@ export default function SafariTripPage() {
         {/* Left Card: Why Choose Lankara */}
         <div className="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-md min-h-[320px] flex flex-col justify-between p-6 text-white group">
           <Image
-            src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80"
+            src="/images/safari-trip.jpg"
             alt="Safari Jeep"
             fill
             sizes="(max-width: 1024px) 100vw, 40vw"
@@ -634,7 +634,7 @@ export default function SafariTripPage() {
       {/* CTA Section */}
       <section className="relative w-full py-16 bg-stone-900 text-white overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1581852017103-68ac65514cf7?auto=format&fit=crop&w=1920&q=80"
+          src="/images/elephants.png"
           alt="Elephant herd in Sri Lanka"
           fill
           sizes="100vw"
