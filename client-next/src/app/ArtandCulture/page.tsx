@@ -89,7 +89,7 @@ const mustVisitDestinations: DestinationCard[] = [
     rating: 4.7,
     reviews: "5.3k",
     price: "From $35/day",
-    image: "/images/jaffna.jpg",
+    image: "/images/kandy-esala-perahera.jpeg",
   },
 ];
 
@@ -116,7 +116,7 @@ const culturalExperiences: ExperienceCard[] = [
     location: "Galle • Hikkaduwa",
     duration: "Half day",
     price: "From $30",
-    image: "/images/nuwaraeliya.webp",
+    image: "/images/village-experience.jpeg",
   },
   {
     id: "4",
@@ -124,7 +124,7 @@ const culturalExperiences: ExperienceCard[] = [
     location: "Kandy • Gampola",
     duration: "1-3 days",
     price: "From $90",
-    image: "/images/colombo.jpg",
+    image: "/images/ayurveda.jpg",
   },
 ];
 
