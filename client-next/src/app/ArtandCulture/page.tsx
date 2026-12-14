@@ -4,13 +4,21 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Search, Heart, User, Star, MapPin, Clock, Landmark, Sparkles, Palette, Calendar,
+  Search,
+  Heart,
+  User,
+  Star,
+  MapPin,
+  Clock,
+  Landmark,
+  Sparkles,
+  Palette,
+  Calendar,
   Users,
   BookOpen,
   ChevronRight,
   ArrowRight,
   Play,
-
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 
@@ -136,29 +144,29 @@ const topExperiencesList = [
   { title: "Taste Local Cuisine", desc: "A journey of flavors", icon: Users },
 ];
 
+const FALLBACK_IMAGE = "/images/Kandy.jpg";
+
 export default function ArtAndCulturePage() {
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleImageError = (key: string) => {
+    setBrokenImages((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
+
+  const getSafeSrc = (key: string, src: string) =>
+    brokenImages[key] ? FALLBACK_IMAGE : src;
+
   return (
     <>
       <div className="min-h-screen bg-[#fcfbf9] text-zinc-800 font-sans selection:bg-amber-200">
-
-
         {/* Hero Banner */}
         <section className="relative w-full h-[480px] sm:h-[540px] bg-stone-900 overflow-hidden">
-          {/* <Image
-            src="/images/art&culture.jpg"
-            alt="Traditional Kandyan Dancer"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-85"
-          /> */}
           <video
             src="/videos/video9.mp4"
             autoPlay
@@ -209,10 +217,8 @@ export default function ArtAndCulturePage() {
         {/* Main Content Area: Left Grid + Right Sidebar */}
         <section className="max-w-7xl mx-auto px-4 sm:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
             {/* Left Column (Main) */}
             <div className="lg:col-span-8 space-y-12">
-
               {/* Must-Visit Cultural Gems */}
               <div className="space-y-6">
                 <div className="flex items-end justify-between border-b border-stone-200 pb-3">
@@ -239,6 +245,7 @@ export default function ArtAndCulturePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {mustVisitDestinations.map((item) => {
                     const isFav = !!favorites[item.id];
+                    const imgKey = `dest-${item.id}`;
                     return (
                       <div
                         key={item.id}
@@ -246,10 +253,11 @@ export default function ArtAndCulturePage() {
                       >
                         <div className="relative h-48 w-full">
                           <Image
-                            src={item.image}
+                            src={getSafeSrc(imgKey, item.image)}
                             alt={item.title}
                             fill
                             sizes="(max-width: 640px) 100vw, 50vw"
+                            onError={() => handleImageError(imgKey)}
                             className="object-cover group-hover:scale-105 transition duration-500"
                           />
                           <button
@@ -311,7 +319,8 @@ export default function ArtAndCulturePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {culturalExperiences.map((exp) => {
-                    const isFav = !!favorites[`exp-${exp.id}`];
+                    const favKey = `exp-${exp.id}`;
+                    const isFav = !!favorites[favKey];
                     return (
                       <div
                         key={exp.id}
@@ -319,14 +328,15 @@ export default function ArtAndCulturePage() {
                       >
                         <div className="relative h-44 w-full">
                           <Image
-                            src={exp.image}
+                            src={getSafeSrc(favKey, exp.image)}
                             alt={exp.title}
                             fill
                             sizes="(max-width: 640px) 100vw, 50vw"
+                            onError={() => handleImageError(favKey)}
                             className="object-cover group-hover:scale-105 transition duration-500"
                           />
                           <button
-                            onClick={(e) => toggleFavorite(`exp-${exp.id}`, e)}
+                            onClick={(e) => toggleFavorite(favKey, e)}
                             aria-label="Favorite experience"
                             className="absolute top-3 right-3 bg-black/40 backdrop-blur-md p-1.5 rounded-full text-white hover:text-red-500 transition"
                           >
@@ -362,10 +372,11 @@ export default function ArtAndCulturePage() {
               <div className="bg-stone-100 border border-stone-200 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-5 relative h-48 rounded-xl overflow-hidden group">
                   <Image
-                    src="/images/Kandy.jpg"
+                    src={getSafeSrc("banner-kandy", "/images/Kandy.jpg")}
                     alt="Experience Sri Lanka"
                     fill
                     sizes="(max-width: 768px) 100vw, 40vw"
+                    onError={() => handleImageError("banner-kandy")}
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -417,20 +428,19 @@ export default function ArtAndCulturePage() {
                   </div>
                 </div>
               </div>
-
             </div>
 
             {/* Right Sidebar Column */}
             <div className="lg:col-span-4 space-y-8">
-
               {/* Quote Card */}
               <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-6 text-center space-y-3 relative overflow-hidden">
                 <div className="relative h-20 w-20 mx-auto rounded-full overflow-hidden border-2 border-amber-300">
                   <Image
-                    src="/images/colombo.jpg"
+                    src={getSafeSrc("quote-colombo", "/images/colombo.jpg")}
                     alt="Stupa"
                     fill
                     sizes="80px"
+                    onError={() => handleImageError("quote-colombo")}
                     className="object-cover"
                   />
                 </div>
@@ -476,7 +486,6 @@ export default function ArtAndCulturePage() {
                 <div className="relative h-48 w-full rounded-xl overflow-hidden bg-emerald-50/50 border border-stone-200 flex flex-col justify-between p-4">
                   <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#173a2e_1px,transparent_1px)] [background-size:12px_12px]" />
 
-                  {/* Map Pins Mockup */}
                   <div className="relative z-10 space-y-2 text-[11px] font-medium text-stone-700">
                     <div className="flex items-center gap-1.5 text-stone-900 font-bold">
                       <MapPin size={12} className="text-emerald-700" />
@@ -503,19 +512,18 @@ export default function ArtAndCulturePage() {
                   </div>
                 </div>
               </div>
-
             </div>
-
           </div>
         </section>
 
         {/* Discover Stories Call To Action Footer Banner */}
         <section className="relative w-full py-16 bg-stone-900 text-white overflow-hidden">
           <Image
-            src="/images/nuwaraeliya.webp"
+            src={getSafeSrc("cta-nuwaraeliya", "/images/nuwaraeliya.webp")}
             alt="Sunset landscape"
             fill
             sizes="100vw"
+            onError={() => handleImageError("cta-nuwaraeliya")}
             className="object-cover opacity-30"
           />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
