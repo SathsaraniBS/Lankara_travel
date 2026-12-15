@@ -667,7 +667,7 @@ export default function FamilyTripPage() {
         {/* CTA Section */}
         <section className="relative w-full py-16 bg-stone-900 text-white overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
+            src="/images/cta-section.jpg"
             alt="Family sunset on beach"
             fill
             sizes="100vw"

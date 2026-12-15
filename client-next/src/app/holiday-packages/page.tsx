@@ -6,7 +6,7 @@ const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 async function getPackages(): Promise<PackageItem[]> {
   try {
     const res = await fetch(`${FASTAPI_URL}/api/packages`, {
-      next: { revalidate: 60 }, // තත්පර 60 කට වරක් Cache එක Refresh වේ
+      next: { revalidate: 60 }, 
     });
 
     if (!res.ok) {
