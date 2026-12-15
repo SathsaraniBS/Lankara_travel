@@ -83,7 +83,7 @@ export default function AboutUsPage() {
         {/* 1. Hero Banner Section */}
         <section className="relative w-full h-[420px] bg-slate-900 overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1546708973-b339540b5162?q=80&w=1600&auto=format&fit=crop"
+            src="/images/unawatuna.jpg"
             alt="Sigiriya Rock & Sri Lanka Landscape"
             fill
             className="object-cover opacity-60"
@@ -150,10 +150,9 @@ export default function AboutUsPage() {
             <div className="lg:col-span-7 grid grid-cols-12 gap-3 relative">
               <div className="col-span-6 relative h-72 md:h-80 rounded-2xl overflow-hidden shadow-sm">
                 <Image
-                  src="https://images.unsplash.com/photo-1588598198321-9735fd52455b?q=80&w=800&auto=format&fit=crop"
+                  src="/images/train-ride.avif"
                   alt="Nine Arch Bridge Train"
                   fill
-                  className="object-cover"
                 />
                 <div className="absolute bottom-3 left-3 bg-black/40 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-[11px] font-serif italic">
                   Real places. <br /> Real experiences. ♡
