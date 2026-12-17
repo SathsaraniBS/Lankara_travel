@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
 
     const data = await res.json().catch(() => ({}));
     return NextResponse.json(data, { status: res.status });
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { detail: "Failed to reach backend API" },
       { status: 502 }
