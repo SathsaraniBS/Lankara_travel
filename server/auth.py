@@ -53,6 +53,9 @@ class UserResponse(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
     phone_number: Optional[str] = None
+    location: Optional[str] = None
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
     is_active: bool
     is_admin: bool
     created_at: datetime
@@ -61,6 +64,9 @@ class UserResponse(BaseModel):
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     phone_number: Optional[str] = None
+    location: Optional[str] = None
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 
 class Token(BaseModel):
@@ -186,7 +192,6 @@ async def get_current_admin_user(current_user: User = Depends(get_current_user))
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserRegister, db: AsyncSession = Depends(get_db)):
-
     existing_user = await get_user_by_email(db, user_data.email)
     if existing_user:
         raise HTTPException(
@@ -215,7 +220,6 @@ async def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db),
 ):
-
     user = await authenticate_user(db, form_data.username, form_data.password)
 
     if not user:
@@ -232,7 +236,7 @@ async def login(
 
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
-    """Currently logged-in user profile data return ."""
+    """Currently logged-in user profile data return."""
     return current_user
 
 
@@ -246,6 +250,12 @@ async def update_me(
         current_user.full_name = updates.full_name
     if updates.phone_number is not None:
         current_user.phone_number = updates.phone_number
+    if updates.location is not None:
+        current_user.location = updates.location
+    if updates.bio is not None:
+        current_user.bio = updates.bio
+    if updates.avatar_url is not None:
+        current_user.avatar_url = updates.avatar_url
 
     await db.commit()
     await db.refresh(current_user)
@@ -254,7 +264,6 @@ async def update_me(
 
 @router.post("/forgot-password", status_code=status.HTTP_200_OK)
 async def forgot_password(data: ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
-    
     user = await get_user_by_email(db, data.email)
 
     if user:
