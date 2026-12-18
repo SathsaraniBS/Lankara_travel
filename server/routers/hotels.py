@@ -1,102 +1,106 @@
-from typing import Optional, List
+from typing import List, Optional
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
-from pydantic import BaseModel, ConfigDict
 
 from database import get_db
-from models.hotel import Hotel
+from models.group_trip import GroupTrip, GroupTripTestimonial
 
-router = APIRouter(prefix="/api/hotels", tags=["Hotels"])
+group_trips_router = APIRouter(prefix="/api/group-trips", tags=["Group Trips"])
 
 
 # ============================================================
 # Pydantic Schemas
 # ============================================================
-class HotelResponse(BaseModel):
+class GroupTripResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    title: str
+    tag: str
+    location: str
+    duration: str
+    trip_type: Optional[str] = None
+    travel_period: Optional[str] = None
+    group_size: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    price: float
+    image: str
+
+
+class TestimonialResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    quote: str
     name: str
-    city: str
-    address: Optional[str] = None
-    price_per_night: float
-    rating: float
-    rooms_available: int
-
-
-class HotelListResponse(BaseModel):
-    total: int
-    page: int
-    page_size: int
-    results: List[HotelResponse]
+    country: str
+    rating: int
+    avatar: str
 
 
 # ============================================================
 # Routes
 # ============================================================
-
-@router.get("/", response_model=HotelListResponse)
-async def search_hotels(
-    city: Optional[str] = Query(None, description="City name"),
-    min_price: Optional[float] = Query(None, ge=0, description="Minimum price per night"),
-    max_price: Optional[float] = Query(None, ge=0, description="Maximum price per night"),
-    min_rating: Optional[float] = Query(None, ge=0, le=5, description="Minimum rating"),
-    page: int = Query(1, ge=1, description="Page number"),
-    page_size: int = Query(10, ge=1, le=100, description="Results per page"),
+@group_trips_router.get("", response_model=List[GroupTripResponse])
+@group_trips_router.get("/", response_model=List[GroupTripResponse])
+async def list_group_trips(
+    destination: Optional[str] = Query(None, description="Filter by location or title"),
+    travel_period: Optional[str] = Query(None, description="e.g. oct, nov, dec"),
+    group_size: Optional[str] = Query(None, description="e.g. small, medium, large"),
+    trip_type: Optional[str] = Query(None, description="e.g. adventure, beach, wildlife, culture"),
     db: AsyncSession = Depends(get_db),
 ):
-    
-    conditions = []
+    """Returns real group trips from PostgreSQL with optional filters."""
+    stmt = select(GroupTrip).where(GroupTrip.is_active.is_(True))
 
-    if city:
-        conditions.append(Hotel.city.ilike(f"%{city}%"))
-    if min_price is not None:
-        conditions.append(Hotel.price_per_night >= min_price)
-    if max_price is not None:
-        conditions.append(Hotel.price_per_night <= max_price)
-    if min_rating is not None:
-        conditions.append(Hotel.rating >= min_rating)
+    if destination and destination.strip():
+        q = f"%{destination.strip()}%"
+        stmt = stmt.where(
+            GroupTrip.location.ilike(q) | GroupTrip.title.ilike(q)
+        )
 
-    # Total count query
-    count_query = select(Hotel)
-    if conditions:
-        count_query = count_query.where(and_(*conditions))
-    count_result = await db.execute(count_query)
-    total = len(count_result.scalars().all())
+    if travel_period and travel_period.strip():
+        stmt = stmt.where(GroupTrip.travel_period.ilike(travel_period.strip()))
 
-    # Paginated results query
-    query = select(Hotel)
-    if conditions:
-        query = query.where(and_(*conditions))
-    query = query.order_by(Hotel.rating.desc()).offset((page - 1) * page_size).limit(page_size)
+    if group_size and group_size.strip():
+        stmt = stmt.where(GroupTrip.group_size.ilike(group_size.strip()))
 
-    result = await db.execute(query)
-    hotels = result.scalars().all()
+    if trip_type and trip_type.strip():
+        stmt = stmt.where(GroupTrip.trip_type.ilike(trip_type.strip()))
 
-    return HotelListResponse(
-        total=total,
-        page=page,
-        page_size=page_size,
-        results=[HotelResponse.model_validate(h) for h in hotels],
+    result = await db.execute(stmt.order_by(GroupTrip.created_at.desc()))
+    return result.scalars().all()
+
+
+@group_trips_router.get("/testimonials", response_model=List[TestimonialResponse])
+async def list_group_trip_testimonials(
+    db: AsyncSession = Depends(get_db),
+):
+    """Returns featured group trip testimonials from PostgreSQL."""
+    result = await db.execute(
+        select(GroupTripTestimonial)
+        .where(GroupTripTestimonial.is_featured.is_(True))
+        .order_by(GroupTripTestimonial.created_at.desc())
     )
+    return result.scalars().all()
 
 
-@router.get("/{hotel_id}", response_model=HotelResponse)
-async def get_hotel(hotel_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Hotel).where(Hotel.id == hotel_id))
-    hotel = result.scalar_one_or_none()
-
-    if not hotel:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hotel not found")
-
-    return hotel
-
-
-@router.get("/cities/list", response_model=List[str])
-async def get_available_cities(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Hotel.city))
-    cities = {row[0] for row in result.all()}
-    return sorted(cities)
+@group_trips_router.get("/{trip_id}", response_model=GroupTripResponse)
+async def get_group_trip(
+    trip_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(GroupTrip).where(GroupTrip.id == trip_id, GroupTrip.is_active.is_(True))
+    )
+    trip = result.scalar_one_or_none()
+    if not trip:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Group trip not found",
+        )
+    return trip
