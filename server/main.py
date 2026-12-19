@@ -21,6 +21,8 @@ from routers.destinations import (
     root_router as root_destinations_router,
 )
 from routers.users import router as users_router
+from routers.family_trips import family_trips_router
+from routers.adventure_trips import adventure_trips_router
 
 app = FastAPI(
     title="Lankara Travel API",
@@ -67,6 +69,8 @@ app.include_router(planner_router)
 app.include_router(destinations_router)
 app.include_router(root_destinations_router)
 app.include_router(users_router)
+app.include_router(family_trips_router)
+app.include_router(adventure_trips_router)
 
 @app.get("/")
 async def root():
