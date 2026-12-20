@@ -7,100 +7,145 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
-from models.group_trip import GroupTrip, GroupTripTestimonial
+from models.hotel import Hotel
 
-group_trips_router = APIRouter(prefix="/api/group-trips", tags=["Group Trips"])
+router = APIRouter(prefix="/api/hotels", tags=["Hotels"])
 
 
 # ============================================================
 # Pydantic Schemas
 # ============================================================
-class GroupTripResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class HotelResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: uuid.UUID
+    badge: str
+    categoryTag: str = Field(validation_alias="category_tag")
     title: str
-    tag: str
+    rating: float
+    reviews_count: int
     location: str
-    duration: str
-    trip_type: Optional[str] = None
-    travel_period: Optional[str] = None
-    group_size: Optional[str] = None
-    tags: List[str] = Field(default_factory=list)
-    price: float
-    image: str
+    distance_from_colombo: str
+    amenities: List[str] = Field(default_factory=list)
+    description: str
+    price_lkr: int
+    rooms_available: int
+    main_image: str
+    gallery: List[str] = Field(default_factory=list)
+    stars: int
+    type: str = Field(validation_alias="hotel_type")
 
 
-class TestimonialResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: uuid.UUID
-    quote: str
-    name: str
-    country: str
-    rating: int
-    avatar: str
+class HotelCreate(BaseModel):
+    badge: str = "Popular"
+    categoryTag: str = "Hotel"
+    title: str
+    rating: float = 4.5
+    reviews_count: int = 0
+    location: str
+    distance_from_colombo: str = "Colombo"
+    amenities: List[str] = Field(default_factory=list)
+    description: str = ""
+    price_lkr: int
+    rooms_available: int = 10
+    main_image: str = "/images/unawatuna.jpg"
+    gallery: List[str] = Field(default_factory=list)
+    stars: int = 4
+    type: str = "Hotel"
 
 
 # ============================================================
 # Routes
 # ============================================================
-@group_trips_router.get("", response_model=List[GroupTripResponse])
-@group_trips_router.get("/", response_model=List[GroupTripResponse])
-async def list_group_trips(
-    destination: Optional[str] = Query(None, description="Filter by location or title"),
-    travel_period: Optional[str] = Query(None, description="e.g. oct, nov, dec"),
-    group_size: Optional[str] = Query(None, description="e.g. small, medium, large"),
-    trip_type: Optional[str] = Query(None, description="e.g. adventure, beach, wildlife, culture"),
+@router.get("", response_model=List[HotelResponse])
+@router.get("/", response_model=List[HotelResponse])
+async def list_hotels(
+    destination: Optional[str] = Query(None),
+    max_price: Optional[int] = Query(None, ge=0),
+    stars: Optional[str] = Query(None, description="Comma-separated star ratings, e.g. 4,5"),
+    hotel_type: Optional[str] = Query(None, alias="type"),
+    facility: Optional[str] = Query(None),
+    sort: Optional[str] = Query("Recommended"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Returns real group trips from PostgreSQL with optional filters."""
-    stmt = select(GroupTrip).where(GroupTrip.is_active.is_(True))
+    stmt = select(Hotel).where(Hotel.is_active.is_(True))
 
-    if destination and destination.strip():
-        q = f"%{destination.strip()}%"
+    if destination and destination.strip() and destination.lower() != "all destinations":
+        pattern = f"%{destination.strip()}%"
         stmt = stmt.where(
-            GroupTrip.location.ilike(q) | GroupTrip.title.ilike(q)
+            Hotel.location.ilike(pattern) | Hotel.title.ilike(pattern)
         )
 
-    if travel_period and travel_period.strip():
-        stmt = stmt.where(GroupTrip.travel_period.ilike(travel_period.strip()))
+    if max_price is not None:
+        stmt = stmt.where(Hotel.price_lkr <= max_price)
 
-    if group_size and group_size.strip():
-        stmt = stmt.where(GroupTrip.group_size.ilike(group_size.strip()))
+    if stars and stars.strip():
+        parsed_stars = [int(s.strip()) for s in stars.split(",") if s.strip().isdigit()]
+        if parsed_stars:
+            stmt = stmt.where(Hotel.stars.in_(parsed_stars))
 
-    if trip_type and trip_type.strip():
-        stmt = stmt.where(GroupTrip.trip_type.ilike(trip_type.strip()))
+    if hotel_type and hotel_type.strip():
+        types = [t.strip() for t in hotel_type.split(",") if t.strip()]
+        if types:
+            stmt = stmt.where(Hotel.hotel_type.in_(types))
 
-    result = await db.execute(stmt.order_by(GroupTrip.created_at.desc()))
-    return result.scalars().all()
+    result = await db.execute(stmt)
+    hotels = result.scalars().all()
+
+    if facility and facility.strip():
+        wanted = {f.strip().lower() for f in facility.split(",") if f.strip()}
+        hotels = [
+            h for h in hotels
+            if wanted.issubset({a.lower() for a in (h.amenities or [])})
+        ]
+
+    if sort == "PriceLowToHigh":
+        hotels.sort(key=lambda h: h.price_lkr)
+    elif sort == "PriceHighToLow":
+        hotels.sort(key=lambda h: h.price_lkr, reverse=True)
+    elif sort == "TopRated":
+        hotels.sort(key=lambda h: h.rating, reverse=True)
+    else:
+        hotels.sort(key=lambda h: h.created_at, reverse=True)
+
+    return hotels
 
 
-@group_trips_router.get("/testimonials", response_model=List[TestimonialResponse])
-async def list_group_trip_testimonials(
-    db: AsyncSession = Depends(get_db),
-):
-    """Returns featured group trip testimonials from PostgreSQL."""
+@router.get("/{hotel_id}", response_model=HotelResponse)
+async def get_hotel(hotel_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(GroupTripTestimonial)
-        .where(GroupTripTestimonial.is_featured.is_(True))
-        .order_by(GroupTripTestimonial.created_at.desc())
+        select(Hotel).where(Hotel.id == hotel_id, Hotel.is_active.is_(True))
     )
-    return result.scalars().all()
-
-
-@group_trips_router.get("/{trip_id}", response_model=GroupTripResponse)
-async def get_group_trip(
-    trip_id: uuid.UUID,
-    db: AsyncSession = Depends(get_db),
-):
-    result = await db.execute(
-        select(GroupTrip).where(GroupTrip.id == trip_id, GroupTrip.is_active.is_(True))
-    )
-    trip = result.scalar_one_or_none()
-    if not trip:
+    hotel = result.scalar_one_or_none()
+    if not hotel:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Group trip not found",
+            detail="Hotel not found",
         )
-    return trip
+    return hotel
+
+
+@router.post("", response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
+async def create_hotel(payload: HotelCreate, db: AsyncSession = Depends(get_db)):
+    hotel = Hotel(
+        badge=payload.badge,
+        category_tag=payload.categoryTag,
+        title=payload.title,
+        rating=payload.rating,
+        reviews_count=payload.reviews_count,
+        location=payload.location,
+        distance_from_colombo=payload.distance_from_colombo,
+        amenities=payload.amenities,
+        description=payload.description,
+        price_lkr=payload.price_lkr,
+        rooms_available=payload.rooms_available,
+        main_image=payload.main_image,
+        gallery=payload.gallery or [payload.main_image],
+        stars=payload.stars,
+        hotel_type=payload.type,
+    )
+    db.add(hotel)
+    await db.commit()
+    await db.refresh(hotel)
+    return hotel
