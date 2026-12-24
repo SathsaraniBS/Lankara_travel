@@ -1,91 +1,56 @@
-from datetime import datetime, timezone
+from datetime import date
 from typing import List, Optional
+import uuid
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from database import get_db
 from auth import get_current_user
-from models.user import User
+from database import get_db
 from models.booking import Booking, BookingStatus
-from models.flight import Flight
-from models.hotel import Hotel
+from models.user import User
 
-router = APIRouter(prefix="/api", tags=["Dashboard"])
-
-# ============================================================
-# Settings you can tweak
-# ============================================================
-DEFAULT_IMAGE = "/images/sigiriya.jpg"
-
-# Image for a trip / booking, picked from the destination city name
-CITY_IMAGES = {
-    "ella": "/images/ella.jpg",
-    "kandy": "/images/Kandy.jpg",
-    "sigiriya": "/images/sigiriya.jpg",
-    "galle": "/images/unawatuna.jpg",
-    "unawatuna": "/images/unawatuna.jpg",
-    "mirissa": "/images/mirissa.webp",
-    "colombo": "/images/colombo.jpg",
-}
-
-# Travel points rule (your decision): 1 point for every 100 spent on CONFIRMED bookings
-TRAVEL_POINT_UNIT = 100.0
-
-# Same catalogue as the /api/v1/destinations endpoint in main.py, plus the province.
-# TODO: move to a shared module (or a DB table) so main.py and this file use one list.
-POPULAR_DESTINATIONS = [
-    {"id": "2", "name": "Ella", "province": "Uva Province", "image": "/images/ella.jpg"},
-    {"id": "1", "name": "Sigiriya", "province": "Central Province", "image": "/images/sigiriya.jpg"},
-    {"id": "4", "name": "Kandy", "province": "Central Province", "image": "/images/Kandy.jpg"},
-    {"id": "3", "name": "Mirissa", "province": "Southern Province", "image": "/images/mirissa.webp"},
-]
-
-# Editorial content (not user data). TODO: replace with articles from the DB when available.
-TRAVEL_TIPS = [
-    {"id": "t1", "title": "Best Time to Visit Sri Lanka", "description": "Weather, seasons and what to pack.", "image": "/images/sigiriya.jpg"},
-    {"id": "t2", "title": "Top 10 Beaches in Sri Lanka", "description": "Crystal clear waters and golden sands.", "image": "/images/unawatuna.jpg"},
-    {"id": "t3", "title": "Essential Travel Tips", "description": "Make your trip smooth and safe.", "image": "/images/ella.jpg"},
-]
+router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
 # ============================================================
-# Pydantic Schemas for Dashboard Response
+# Pydantic Schemas (match DashboardPage expectations)
 # ============================================================
-class StatsSchema(BaseModel):
+class DashboardStats(BaseModel):
     total_bookings: int
     wishlist_count: int
     upcoming_trips: int
     travel_points: int
 
 
-class TripSchema(BaseModel):
+class TripItem(BaseModel):
     title: str
     location: str
     date: str
-    days: str = ""
-    type: str = ""
-    guests: str = ""
+    days: str
+    type: str
+    guests: str
     image: str
 
 
-class DestinationSchema(BaseModel):
+class DestinationItem(BaseModel):
     id: str
     name: str
     province: str
     image: str
 
 
-class ActivitySchema(BaseModel):
+class ActivityItem(BaseModel):
     id: str
     title: str
     subtitle: str
     date: str
 
 
-class TipSchema(BaseModel):
+class TipItem(BaseModel):
     id: str
     title: str
     description: str
@@ -96,126 +61,195 @@ class DashboardResponse(BaseModel):
     full_name: str
     email: str
     role: str
-    avatar_url: Optional[str] = None
-    stats: StatsSchema
-    upcoming_trip: Optional[TripSchema] = None
-    popular_destinations: List[DestinationSchema]
-    recent_activities: List[ActivitySchema]
-    travel_tips: List[TipSchema]
+    avatar_url: str
+    stats: DashboardStats
+    upcoming_trip: Optional[TripItem] = None
+    popular_destinations: List[DestinationItem] = []
+    recent_activities: List[ActivityItem] = []
+    travel_tips: List[TipItem] = []
 
 
 # ============================================================
 # Helpers
 # ============================================================
-def _naive_utc(dt: datetime) -> datetime:
-    """Flight.departure_time may be timezone-aware or naive; compare everything as naive UTC."""
-    if dt.tzinfo is not None:
-        return dt.astimezone(timezone.utc).replace(tzinfo=None)
-    return dt
+def _format_trip_from_booking(booking: Booking) -> TripItem:
+    hotel = getattr(booking, "hotel", None)
+    flight = getattr(booking, "flight", None)
 
-
-def _fmt(dt: datetime) -> str:
-    return dt.strftime("%d %b %Y")
-
-
-def _image_for_city(city: Optional[str]) -> str:
-    return CITY_IMAGES.get((city or "").strip().lower(), DEFAULT_IMAGE)
-
-
-def _activity_from_booking(booking: Booking, flight: Optional[Flight], hotel: Optional[Hotel]) -> ActivitySchema:
-    if flight and hotel:
-        kind = "Flight & Hotel"
-    elif flight:
-        kind = "Flight"
+    if hotel is not None:
+        title = getattr(hotel, "title", None) or getattr(hotel, "name", None) or "Hotel Stay"
+        location = getattr(hotel, "location", None) or getattr(hotel, "city", None) or "Sri Lanka"
+        trip_type = getattr(hotel, "hotel_type", None) or "Hotel"
+        image = getattr(hotel, "main_image", None) or "/images/sigiriya.jpg"
+    elif flight is not None:
+        dep = getattr(flight, "departure_city", "")
+        arr = getattr(flight, "destination_city", "")
+        title = f"{dep} → {arr}".strip(" →") or "Flight Booking"
+        location = arr or "Sri Lanka"
+        trip_type = "Flight"
+        image = "/images/colombo.jpg"
     else:
-        kind = "Hotel"
+        title = "Trip Booking"
+        location = "Sri Lanka"
+        trip_type = "Trip"
+        image = "/images/sigiriya.jpg"
 
-    status_label = {
-        BookingStatus.confirmed: "Confirmed",
-        BookingStatus.pending: "Pending",
-        BookingStatus.cancelled: "Cancelled",
-    }.get(booking.status, "Updated")
+    check_in = getattr(booking, "check_in", None)
+    check_out = getattr(booking, "check_out", None)
 
-    parts = []
-    if flight:
-        parts.append(f"{flight.departure_city} → {flight.destination_city}")
-    if hotel:
-        parts.append(hotel.name)
+    if check_in and check_out:
+        date_str = f"{check_in.isoformat()} - {check_out.isoformat()}"
+        days_count = max((check_out - check_in).days, 1)
+        days_str = f"{days_count} {'day' if days_count == 1 else 'days'}"
+    elif check_in:
+        date_str = check_in.isoformat()
+        days_str = ""
+    else:
+        created = getattr(booking, "created_at", None)
+        date_str = created.strftime("%Y-%m-%d") if created else "Scheduled"
+        days_str = ""
 
-    return ActivitySchema(
-        id=str(booking.id),
-        title=f"{kind} Booking {status_label}",
-        subtitle=" • ".join(parts),
-        date=_fmt(booking.created_at),
+    passengers = getattr(booking, "passengers", None) or 1
+    rooms = getattr(booking, "rooms", None)
+    guests_str = f"{passengers} {'guest' if passengers == 1 else 'guests'}"
+    if rooms:
+        guests_str = f"{guests_str}, {rooms} {'room' if rooms == 1 else 'rooms'}"
+
+    return TripItem(
+        title=title,
+        location=location,
+        date=date_str,
+        days=days_str,
+        type=trip_type,
+        guests=guests_str,
+        image=image,
     )
 
 
+async def _load_popular_destinations(db: AsyncSession) -> List[DestinationItem]:
+    """Query destinations dynamically if FlightDestination or Destination models exist."""
+    try:
+        from models.flight_destination import FlightDestination
+
+        result = await db.execute(
+            select(FlightDestination)
+            .where(FlightDestination.is_popular.is_(True))
+            .limit(4)
+        )
+        rows = result.scalars().all()
+        if rows:
+            return [
+                DestinationItem(
+                    id=str(r.id),
+                    name=r.name,
+                    province=r.country,
+                    image=r.image_url or "/images/colombo.jpg",
+                )
+                for r in rows
+            ]
+    except Exception:
+        pass
+    return []
+
+
+async def _load_travel_tips(db: AsyncSession) -> List[TipItem]:
+    """Query published articles if Article model exists."""
+    try:
+        from models.article import Article
+
+        result = await db.execute(
+            select(Article)
+            .where(Article.is_published.is_(True))
+            .order_by(Article.created_at.desc())
+            .limit(3)
+        )
+        rows = result.scalars().all()
+        if rows:
+            return [
+                TipItem(
+                    id=str(a.id),
+                    title=a.title,
+                    description=a.read_time or (a.subtitle or ""),
+                    image=a.hero_image or "/images/sigiriya.jpg",
+                )
+                for a in rows
+            ]
+    except Exception:
+        pass
+    return []
+
+
 # ============================================================
-# Dashboard API Endpoint  ->  GET /api/dashboard
+# Routes
 # ============================================================
-@router.get("/dashboard", response_model=DashboardResponse)
-async def get_dashboard_data(
+@router.get("", response_model=DashboardResponse)
+@router.get("/", response_model=DashboardResponse)
+async def get_dashboard(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # 1. Current user's bookings together with their flight / hotel (one query)
-    result = await db.execute(
-        select(Booking, Flight, Hotel)
-        .outerjoin(Flight, Booking.flight_id == Flight.id)
-        .outerjoin(Hotel, Booking.hotel_id == Hotel.id)
+    stmt = (
+        select(Booking)
+        .options(selectinload(Booking.hotel), selectinload(Booking.flight))
         .where(Booking.user_id == current_user.id)
         .order_by(Booking.created_at.desc())
     )
-    rows = result.all()
+    result = await db.execute(stmt)
+    bookings: List[Booking] = list(result.scalars().all())
 
-    now = datetime.utcnow()
+    active_bookings = [b for b in bookings if b.status != BookingStatus.cancelled]
+    total_bookings = len(active_bookings)
 
-    active_rows = [r for r in rows if r[0].status != BookingStatus.cancelled]
-
-    # 2. Upcoming trips = active bookings with a flight that has not departed yet
-    upcoming_rows = [
-        r for r in active_rows
-        if r[1] is not None and _naive_utc(r[1].departure_time) >= now
+    today = date.today()
+    upcoming_candidates = [
+        b
+        for b in active_bookings
+        if getattr(b, "check_in", None) is not None and b.check_in >= today
     ]
-    upcoming_rows.sort(key=lambda r: _naive_utc(r[1].departure_time))
+    upcoming_candidates.sort(key=lambda b: b.check_in)
 
-    upcoming_trip: Optional[TripSchema] = None
-    if upcoming_rows:
-        _, flight, hotel = upcoming_rows[0]
-        upcoming_trip = TripSchema(
-            title=f"{flight.departure_city} → {flight.destination_city}",
-            location=flight.destination_city,
-            date=_fmt(_naive_utc(flight.departure_time)),
-            type="Flight + Hotel" if hotel else "Flight",
-            image=_image_for_city(flight.destination_city),
-        )
-
-    # 3. Travel points from confirmed bookings
-    confirmed_total = sum(
-        (r[0].total_amount or 0.0) for r in rows if r[0].status == BookingStatus.confirmed
+    upcoming_trip = (
+        _format_trip_from_booking(upcoming_candidates[0])
+        if upcoming_candidates
+        else None
     )
 
-    stats = StatsSchema(
-        total_bookings=len(active_rows),
-        wishlist_count=0,  # TODO: no wishlist table / route exists yet
-        upcoming_trips=len(upcoming_rows),
-        travel_points=int(confirmed_total // TRAVEL_POINT_UNIT),
+    # Points derived from confirmed/completed booking amounts (1 pt per 100 currency units)
+    total_spent = sum(
+        float(getattr(b, "total_amount", 0.0) or 0.0)
+        for b in bookings
+        if b.status in (BookingStatus.confirmed, BookingStatus.pending)
     )
+    travel_points = int(total_spent // 100)
 
-    # 4. Recent activities = latest 5 bookings
     recent_activities = [
-        _activity_from_booking(booking, flight, hotel)
-        for booking, flight, hotel in rows[:5]
+        ActivityItem(
+            id=str(b.id),
+            title=f"Booking {b.status.value if hasattr(b.status, 'value') else b.status}",
+            subtitle=_format_trip_from_booking(b).title,
+            date=b.created_at.strftime("%Y-%m-%d") if getattr(b, "created_at", None) else "",
+        )
+        for b in bookings[:5]
     ]
+
+    popular_destinations, travel_tips = await _load_popular_destinations(db), await _load_travel_tips(db)
+
+    role = getattr(current_user, "role", None) or ("Admin" if current_user.is_admin else "Traveler")
+    avatar_url = getattr(current_user, "avatar_url", None) or "/images/colombo.jpg"
 
     return DashboardResponse(
         full_name=current_user.full_name or "Traveler",
         email=current_user.email,
-        role="Admin" if getattr(current_user, "is_admin", False) else "Traveler",
-        avatar_url=None,  # TODO: users table has no avatar column yet
-        stats=stats,
+        role=role,
+        avatar_url=avatar_url,
+        stats=DashboardStats(
+            total_bookings=total_bookings,
+            wishlist_count=0,
+            upcoming_trips=len(upcoming_candidates),
+            travel_points=travel_points,
+        ),
         upcoming_trip=upcoming_trip,
-        popular_destinations=[DestinationSchema(**d) for d in POPULAR_DESTINATIONS],
+        popular_destinations=popular_destinations,
         recent_activities=recent_activities,
-        travel_tips=[TipSchema(**t) for t in TRAVEL_TIPS],
+        travel_tips=travel_tips,
     )
