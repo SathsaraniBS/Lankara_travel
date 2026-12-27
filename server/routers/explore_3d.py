@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import get_current_admin_user
 from database import get_db
 from models.explore_3d import Explore3DDestination, Explore3DRouteStop
 
@@ -142,7 +143,7 @@ async def get_3d_destination(slug: str, db: AsyncSession = Depends(get_db)):
 
 
 @explore_3d_router.post(
-    "/destinations",
+    "/destinations", dependencies=[Depends(get_current_admin_user)],
     response_model=Explore3DDestinationResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -187,7 +188,7 @@ async def list_3d_route_stops(
 
 
 @explore_3d_router.post(
-    "/routes/stops",
+    "/routes/stops", dependencies=[Depends(get_current_admin_user)],
     response_model=Explore3DRouteStopResponse,
     status_code=status.HTTP_201_CREATED,
 )

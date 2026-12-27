@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import get_current_admin_user
 from database import get_db
 from models.culture import CulturalDestination, CulturalExperience
 
@@ -91,7 +92,7 @@ async def list_cultural_experiences(
 
 
 @culture_router.post(
-    "/destinations",
+    "/destinations", dependencies=[Depends(get_current_admin_user)],
     response_model=CulturalDestinationResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -116,7 +117,7 @@ async def create_cultural_destination(
 
 
 @culture_router.post(
-    "/experiences",
+    "/experiences", dependencies=[Depends(get_current_admin_user)],
     response_model=CulturalExperienceResponse,
     status_code=status.HTTP_201_CREATED,
 )

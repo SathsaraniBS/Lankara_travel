@@ -119,10 +119,10 @@ def build_detail(booking: Booking) -> BookingDetailResponse:
     h = booking.hotel
     if h:
         hotel_info = {
-            "name": h.name,
-            "city": h.city,
-            "address": h.address,
-            "price_per_night": h.price_per_night,
+            "name": h.title,
+            "city": h.location,
+            "address": h.location,
+            "price_per_night": h.price_lkr,
         }
 
     payment_status = None
@@ -218,7 +218,7 @@ async def create_booking(
             )
 
         hotel.rooms_available -= booking_data.rooms
-        total_amount += hotel.price_per_night * booking_data.rooms * nights
+        total_amount += hotel.price_lkr * booking_data.rooms * nights
 
     new_booking = Booking(
         user_id=current_user.id,

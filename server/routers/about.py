@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import get_current_admin_user
 from database import get_db
 from models.about import AboutFeature, TeamMember
 
@@ -92,7 +93,7 @@ async def list_team_members(db: AsyncSession = Depends(get_db)):
     return list(res.scalars().all())
 
 
-@about_router.post("/team", response_model=TeamMemberResponse, status_code=status.HTTP_201_CREATED)
+@about_router.post("/team", dependencies=[Depends(get_current_admin_user)], response_model=TeamMemberResponse, status_code=status.HTTP_201_CREATED)
 async def create_team_member(payload: TeamMemberCreate, db: AsyncSession = Depends(get_db)):
     member = TeamMember(**payload.model_dump())
     db.add(member)
@@ -111,7 +112,7 @@ async def list_about_features(db: AsyncSession = Depends(get_db)):
     return list(res.scalars().all())
 
 
-@about_router.post("/features", response_model=AboutFeatureResponse, status_code=status.HTTP_201_CREATED)
+@about_router.post("/features", dependencies=[Depends(get_current_admin_user)], response_model=AboutFeatureResponse, status_code=status.HTTP_201_CREATED)
 async def create_about_feature(payload: AboutFeatureCreate, db: AsyncSession = Depends(get_db)):
     feat = AboutFeature(**payload.model_dump())
     db.add(feat)
@@ -120,7 +121,7 @@ async def create_about_feature(payload: AboutFeatureCreate, db: AsyncSession = D
     return feat
 
 
-@about_router.delete("/team/{member_id}", status_code=status.HTTP_204_NO_CONTENT)
+@about_router.delete("/team/{member_id}", dependencies=[Depends(get_current_admin_user)], status_code=status.HTTP_204_NO_CONTENT)
 async def delete_team_member(member_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(TeamMember).where(TeamMember.id == member_id))
     member = res.scalar_one_or_none()

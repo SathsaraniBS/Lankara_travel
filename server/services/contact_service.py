@@ -39,9 +39,8 @@ def _get_redis() -> aioredis.Redis:
 
 
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    # X-Forwarded-For is client controlled. Behind a proxy, run uvicorn
+    # with --proxy-headers so request.client is set correctly.
     return request.client.host if request.client else "unknown"
 
 

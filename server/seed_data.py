@@ -64,7 +64,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "Dubai",
         "departure_offset_hours": 24,
         "duration_hours": 4.5,
-        "price": 285.00,
+        "price": 85500,
         "seats_available": 45,
     },
     {
@@ -74,7 +74,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "Singapore",
         "departure_offset_hours": 30,
         "duration_hours": 3.5,
-        "price": 210.00,
+        "price": 63000,
         "seats_available": 32,
     },
     {
@@ -84,7 +84,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "London",
         "departure_offset_hours": 48,
         "duration_hours": 11.0,
-        "price": 620.00,
+        "price": 186000,
         "seats_available": 18,
     },
     {
@@ -94,7 +94,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "Doha",
         "departure_offset_hours": 36,
         "duration_hours": 4.0,
-        "price": 340.00,
+        "price": 102000,
         "seats_available": 27,
     },
     {
@@ -104,7 +104,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "Jaffna",
         "departure_offset_hours": 12,
         "duration_hours": 1.0,
-        "price": 45.00,
+        "price": 13500,
         "seats_available": 60,
     },
     {
@@ -114,7 +114,7 @@ SAMPLE_FLIGHTS = [
         "destination_city": "Chennai",
         "departure_offset_hours": 20,
         "duration_hours": 1.5,
-        "price": 95.00,
+        "price": 28500,
         "seats_available": 50,
     },
 ]
@@ -127,7 +127,7 @@ SAMPLE_HOTELS = [
         "name": "Cinnamon Grand Colombo",
         "city": "Colombo",
         "address": "77 Galle Road, Colombo 03",
-        "price_per_night": 180.00,
+        "price_per_night": 54000,
         "rating": 4.7,
         "rooms_available": 25,
     },
@@ -135,7 +135,7 @@ SAMPLE_HOTELS = [
         "name": "Heritance Kandalama",
         "city": "Dambulla",
         "address": "Kandalama, Dambulla",
-        "price_per_night": 220.00,
+        "price_per_night": 66000,
         "rating": 4.8,
         "rooms_available": 15,
     },
@@ -143,7 +143,7 @@ SAMPLE_HOTELS = [
         "name": "Jetwing Lighthouse",
         "city": "Galle",
         "address": "Dadella, Galle",
-        "price_per_night": 195.00,
+        "price_per_night": 58500,
         "rating": 4.6,
         "rooms_available": 20,
     },
@@ -151,7 +151,7 @@ SAMPLE_HOTELS = [
         "name": "Amari Galle",
         "city": "Galle",
         "address": "No 25, Closenburg Rd, Galle",
-        "price_per_night": 150.00,
+        "price_per_night": 45000,
         "rating": 4.4,
         "rooms_available": 30,
     },
@@ -159,7 +159,7 @@ SAMPLE_HOTELS = [
         "name": "Cinnamon Wild Yala",
         "city": "Yala",
         "address": "Yala National Park",
-        "price_per_night": 175.00,
+        "price_per_night": 52500,
         "rating": 4.5,
         "rooms_available": 18,
     },
@@ -167,7 +167,7 @@ SAMPLE_HOTELS = [
         "name": "Kandy City Hotel",
         "city": "Kandy",
         "address": "5 Saranankara Road, Kandy",
-        "price_per_night": 85.00,
+        "price_per_night": 25500,
         "rating": 4.1,
         "rooms_available": 40,
     },
@@ -258,16 +258,16 @@ async def seed_hotels(db) -> None:
     print("Seeding hotels...")
     created = 0
     for hotel_data in SAMPLE_HOTELS:
-        existing = await db.execute(select(Hotel.id).where(Hotel.name == hotel_data["name"]))
+        existing = await db.execute(select(Hotel.id).where(Hotel.title == hotel_data["name"]))
         if existing.scalars().first() is not None:
             continue
 
         db.add(
             Hotel(
-                name=hotel_data["name"],
-                city=hotel_data["city"],
-                address=hotel_data["address"],
-                price_per_night=hotel_data["price_per_night"],
+                title=hotel_data["name"],
+                location=hotel_data["city"],
+                description=hotel_data["address"],
+                price_lkr=hotel_data["price_per_night"],
                 rating=hotel_data["rating"],
                 rooms_available=hotel_data["rooms_available"],
             )

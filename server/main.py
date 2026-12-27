@@ -15,7 +15,6 @@ from routers.safari import safari_router
 from routers.group_trips import group_trips_router
 from routers.contact import router as contact_router
 from routers.dashboard import router as dashboard_router
-from routers.planner import router as planner_router
 from routers.destinations import (
     router as destinations_router,
     root_router as root_destinations_router,
@@ -71,7 +70,6 @@ app.include_router(safari_router)
 app.include_router(group_trips_router)
 app.include_router(contact_router)
 app.include_router(dashboard_router)
-app.include_router(planner_router)
 app.include_router(destinations_router)
 app.include_router(root_destinations_router)
 app.include_router(users_router)
