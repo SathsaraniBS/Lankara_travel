@@ -27,6 +27,7 @@ from routers.culture import culture_router
 from routers.packages import packages_router
 from routers.explore_3d import explore_3d_router
 from routers.planner import planner_api_router, planner_v1_router
+from routers.currency import router as currency_router
 from routers.about import about_router 
 
 app = FastAPI(
@@ -82,6 +83,7 @@ app.include_router(explore_3d_router)
 app.include_router(planner_v1_router)
 app.include_router(planner_api_router)
 app.include_router(about_router)
+app.include_router(currency_router)
 
 @app.get("/")
 async def root():
