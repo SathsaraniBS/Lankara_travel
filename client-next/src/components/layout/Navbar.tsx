@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu, X, User } from "lucide-react";
+import CurrencySelector from "@/components/CurrencySelector";
 
 export default function Navbar() {
   const router = useRouter();
@@ -62,6 +63,7 @@ export default function Navbar() {
     { to: "/aboutus", label: "About Us" },
     { to: "/contact-us", label: "Contact Us" },
     { to: "/planning-a-trip", label: "Planning a Trip", isProtected: true },
+    { to: "/assistant", label: "AI Planner" },
     { to: "/article", label: "Article" },
     { to: "/community-and-reviews", label: "Community and Reviews" },
   ];
@@ -161,6 +163,7 @@ export default function Navbar() {
 
         {/* Right side buttons + hamburger */}
         <div className="flex items-center gap-3 shrink-0">
+          <CurrencySelector />
           <div className="hidden md:flex gap-3">
             {token ? (
               <>
