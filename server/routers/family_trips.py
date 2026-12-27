@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import get_current_admin_user
 from database import get_db
 from models.family_trip import FamilyTripDestination, FamilyTripTestimonial
 
@@ -122,7 +123,7 @@ async def get_family_trip(
 
 
 @family_trips_router.post(
-    "",
+    "", dependencies=[Depends(get_current_admin_user)],
     response_model=FamilyDestinationResponse,
     status_code=status.HTTP_201_CREATED,
 )

@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-PAYMENT_CURRENCY = os.getenv("PAYMENT_CURRENCY", "usd").lower()
+PAYMENT_CURRENCY = os.getenv("PAYMENT_CURRENCY", "lkr").lower()
 
 router = APIRouter(prefix="/api/v1/payments", tags=["Payments"])
 

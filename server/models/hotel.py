@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text, JSON
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from database import Base
 
 
@@ -30,3 +31,5 @@ class Hotel(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
+
+    bookings = relationship("Booking", back_populates="hotel")

@@ -1,16 +1,25 @@
 import uuid
-from sqlalchemy import Boolean, Column, Integer, String
+from datetime import datetime
+
+from sqlalchemy import Column, DateTime, Float, Integer, String
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+
 from database import Base
 
 
-class FlightDestination(Base):
-    __tablename__ = "flight_destinations"
+class Flight(Base):
+    __tablename__ = "flights"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
-    slug = Column(String(100), unique=True, index=True, nullable=False)
-    name = Column(String(150), nullable=False)
-    country = Column(String(150), nullable=False)
-    price_lkr = Column(Integer, nullable=False)
-    image_url = Column(String(500), nullable=False, default="/images/colombo.jpg")
-    is_popular = Column(Boolean, default=True, nullable=False)
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    airline = Column(String, nullable=False)
+    flight_number = Column(String, nullable=False)
+    departure_city = Column(String, nullable=False)
+    destination_city = Column(String, nullable=False)
+    departure_time = Column(DateTime, nullable=False)
+    arrival_time = Column(DateTime, nullable=False)
+    price = Column(Float, nullable=False)
+    seats_available = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    bookings = relationship("Booking", back_populates="flight")

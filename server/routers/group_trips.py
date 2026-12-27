@@ -1,4 +1,5 @@
 from typing import List, Optional
+import uuid
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
@@ -19,7 +20,7 @@ group_trips_router = APIRouter(
 class GroupTripSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: uuid.UUID
     title: str
     tag: str
     location: str
@@ -32,7 +33,7 @@ class GroupTripSchema(BaseModel):
 class TestimonialSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: uuid.UUID
     quote: str
     name: str
     country: str
@@ -48,7 +49,7 @@ async def get_group_trips(
     trip_type: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
-    query = select(models.GroupTrip)
+    query = select(models.GroupTrip).where(models.GroupTrip.is_active.is_(True))
 
     if destination:
         query = query.where(
@@ -66,5 +67,5 @@ async def get_group_trips(
 
 @group_trips_router.get("/testimonials", response_model=List[TestimonialSchema])
 async def get_testimonials(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(models.Testimonial))
+    result = await db.execute(select(models.GroupTripTestimonial))
     return result.scalars().all()

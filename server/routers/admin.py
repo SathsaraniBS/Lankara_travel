@@ -3,7 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from typing import List, Dict, Any
 
-router = APIRouter(prefix="/api/v1/admin", tags=["Admin Dashboard"])
+from auth import get_current_admin_user
+
+router = APIRouter(prefix="/api/v1/admin", tags=["Admin Dashboard"], dependencies=[Depends(get_current_admin_user)])
 
 @router.get("/overview")
 async def get_admin_overview():

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth import get_current_admin_user
 from database import get_db
 from models.hotel import Hotel
 
@@ -125,8 +126,8 @@ async def get_hotel(hotel_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     return hotel
 
 
-@router.post("", response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
-@router.post("/", response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", dependencies=[Depends(get_current_admin_user)], response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", dependencies=[Depends(get_current_admin_user)], response_model=HotelResponse, status_code=status.HTTP_201_CREATED)
 async def create_hotel(payload: HotelCreate, db: AsyncSession = Depends(get_db)):
     hotel = Hotel(
         badge=payload.badge,

@@ -95,7 +95,6 @@ async def get_featured_article(db: AsyncSession = Depends(get_db)):
 
     article.views_count += 1
     await db.commit()
-    await db.refresh(article)
     return article
 
 
@@ -115,7 +114,6 @@ async def get_article_by_slug(slug: str, db: AsyncSession = Depends(get_db)):
 
     article.views_count += 1
     await db.commit()
-    await db.refresh(article)
     return article
 
 

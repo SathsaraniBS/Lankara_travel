@@ -81,7 +81,7 @@ async def _get_optional_user(
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = payload.get("sub")
-        if not user_id:
+        if not user_id or payload.get("type") == "password_reset":
             return None
         result = await db.execute(select(User).where(User.id == uuid.UUID(user_id)))
         return result.scalar_one_or_none()
@@ -104,6 +104,9 @@ async def _build_overview(db: AsyncSession, user: Optional[User]) -> PlannerOver
     )
     if user is not None:
         plan_stmt = plan_stmt.where(TripPlan.user_id == user.id)
+    else:
+        # Anonymous visitors must never see another user's plan
+        plan_stmt = plan_stmt.where(TripPlan.user_id.is_(None))
     plan_stmt = plan_stmt.order_by(TripPlan.created_at.desc())
 
     plan_res = await db.execute(plan_stmt)
