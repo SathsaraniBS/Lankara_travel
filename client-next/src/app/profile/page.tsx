@@ -53,7 +53,7 @@ export interface UserProfileData {
   favorites: FavoriteItem[];
 }
 
-const API_ORIGIN = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_ORIGIN = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "").replace(/\/api$/, "");
 
 async function fetchCurrentUser(token: string): Promise<UserProfileData | null> {
   try {

@@ -14,7 +14,7 @@ import {
   Map,
 } from "lucide-react";
 
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const FASTAPI_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "").replace(/\/api$/, "");
 
 interface Attraction {
   name: string;

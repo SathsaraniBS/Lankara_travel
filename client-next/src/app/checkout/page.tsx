@@ -2,7 +2,7 @@ import React from "react";
 import { cookies } from "next/headers";
 import CheckoutClient, { CheckoutSummaryData } from "./CheckoutClient";
 
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const FASTAPI_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "").replace(/\/api$/, "");
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

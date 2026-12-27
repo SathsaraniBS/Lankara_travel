@@ -154,7 +154,7 @@ export default function Route3DPage() {
       if (intersects.length > 0) {
         const stopData = intersects[0].object.parent?.userData;
         if (stopData) {
-          setActiveStop(stopData);
+          setActiveStop(stopData as Parameters<typeof setActiveStop>[0]);
           focusCamera(stopData.pos);
         }
       }

@@ -1,11 +1,11 @@
 import React from "react";
 import FlightsClient, { DestinationItem } from "./FlightsClient";
 
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { API_ORIGIN } from "@/lib/server/backend";
 
 async function getPopularDestinations(): Promise<DestinationItem[]> {
   try {
-    const res = await fetch(`${FASTAPI_URL}/api/flights/destinations`, {
+    const res = await fetch(`${API_ORIGIN}/api/flights/destinations`, {
       next: { revalidate: 60 }, // Revalidates cache every 60 seconds
     });
 
