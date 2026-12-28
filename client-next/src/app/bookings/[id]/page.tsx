@@ -71,7 +71,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
 
   const booking = (await res.json()) as ApiBooking;
   const view = toBookingView(booking);
-  const currency = process.env.PAYMENT_CURRENCY ?? "usd";
+  const currency = process.env.PAYMENT_CURRENCY ?? "lkr";
   const badge = PHASE_LABEL[view.phase];
   const hotel = booking.hotel_info;
   const flight = booking.flight_info;

@@ -55,7 +55,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps) {
 
   const booking = (await res.json()) as ApiBooking;
   const view = toBookingView(booking);
-  const currency = process.env.PAYMENT_CURRENCY ?? "usd";
+  const currency = process.env.PAYMENT_CURRENCY ?? "lkr";
 
   return (
     <div className="min-h-screen bg-[#faf9f6] text-slate-800 font-sans flex flex-col justify-between">

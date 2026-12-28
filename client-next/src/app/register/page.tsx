@@ -29,6 +29,8 @@ export default function RegisterPage() {
 
       const { access_token } = response.data;
       localStorage.setItem("access_token", access_token);
+      // Server pages read the login from this cookie
+      document.cookie = `access_token=${access_token}; path=/; max-age=86400; samesite=lax`;
 
       router.push("/");
     } catch (err: any) {
