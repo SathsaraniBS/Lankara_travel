@@ -81,20 +81,20 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav Links */}
-        <ul className="hidden md:flex gap-6 list-none items-center">
+        <ul className="hidden xl:flex gap-1 list-none items-center">
           {navLinks.map((link) => (
             <li key={link.to}>
               {link.isProtected ? (
                 <button
                   onClick={handlePlanningTripClick}
-                  className="text-white font-medium px-3 py-2 hover:border-b-2 hover:border-[#79a7c5] hover:text-[#79a7c5] transition-all duration-300 drop-shadow-md cursor-pointer"
+                  className="whitespace-nowrap text-sm text-white font-medium px-2 py-2 hover:border-b-2 hover:border-[#79a7c5] hover:text-[#79a7c5] transition-all duration-300 drop-shadow-md cursor-pointer"
                 >
                   {link.label}
                 </button>
               ) : (
                 <Link
                   href={link.to}
-                  className="text-white font-medium px-3 py-2 hover:border-b-2 hover:border-[#79a7c5] hover:text-[#79a7c5] transition-all duration-300 drop-shadow-md"
+                  className="whitespace-nowrap text-sm text-white font-medium px-2 py-2 hover:border-b-2 hover:border-[#79a7c5] hover:text-[#79a7c5] transition-all duration-300 drop-shadow-md"
                   onClick={closeMobileMenu}
                 >
                   {link.label}
@@ -106,7 +106,7 @@ export default function Navbar() {
 
         {/* Mobile Menu Dropdown */}
         {click && (
-          <ul className="flex md:hidden flex-col w-full h-[90vh] absolute top-20 left-0 bg-[#242222]/95 backdrop-blur-md z-10 list-none">
+          <ul className="flex xl:hidden flex-col w-full h-[90vh] absolute top-20 left-0 bg-[#242222]/95 backdrop-blur-md z-10 list-none">
             {mobileNavLinks.map((link) => (
               <li key={link.to} className="w-full">
                 {link.isProtected ? (
@@ -164,18 +164,18 @@ export default function Navbar() {
         {/* Right side buttons + hamburger */}
         <div className="flex items-center gap-3 shrink-0">
           <CurrencySelector />
-          <div className="hidden md:flex gap-3">
+          <div className="hidden xl:flex gap-3">
             {token ? (
               <>
                 <Link
                   href="/profile"
-                  className="text-center border border-white/80 text-white font-semibold py-2 px-5 rounded hover:bg-white hover:text-black transition duration-300 flex items-center gap-2"
+                  className="text-center border border-white/80 text-white font-semibold whitespace-nowrap text-sm py-2 px-3 rounded hover:bg-white hover:text-black transition duration-300 flex items-center gap-2"
                 >
                   <User size={18} /> My Profile
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="rounded px-5 py-2 flex justify-center items-center bg-sky-500 text-white font-semibold transition-all duration-300 hover:bg-sky-600"
+                  className="whitespace-nowrap text-sm rounded px-3 py-2 flex justify-center items-center bg-sky-500 text-white font-semibold transition-all duration-300 hover:bg-sky-600"
                 >
                   Sign out
                 </button>
@@ -184,13 +184,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="text-center border border-white/80 text-white font-semibold py-2 px-5 rounded hover:bg-white hover:text-black transition duration-300"
+                  className="text-center border border-white/80 text-white font-semibold whitespace-nowrap text-sm py-2 px-3 rounded hover:bg-white hover:text-black transition duration-300"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded px-5 py-2 flex justify-center items-center bg-sky-500 text-white font-semibold transition-all duration-300 hover:bg-sky-600"
+                  className="whitespace-nowrap text-sm rounded px-3 py-2 flex justify-center items-center bg-sky-500 text-white font-semibold transition-all duration-300 hover:bg-sky-600"
                 >
                   Register
                 </Link>
@@ -198,7 +198,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <button className="md:hidden text-3xl" onClick={handleClick} aria-label="Toggle menu">
+          <button className="xl:hidden text-3xl" onClick={handleClick} aria-label="Toggle menu">
             {click ? <X className="text-white w-8 h-8" /> : <Menu className="text-white w-8 h-8" />}
           </button>
         </div>

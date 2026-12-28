@@ -6,7 +6,7 @@ export default function CurrencySelector() {
   const { currency, setCurrency, updatedAt } = useCurrency();
 
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className="flex flex-col items-center text-sm">
       <select
         aria-label="Currency"
         title={updatedAt ? `Rates updated ${updatedAt}` : "Rates unavailable"}
@@ -18,8 +18,8 @@ export default function CurrencySelector() {
           <option key={c} value={c}>{c}</option>
         ))}
       </select>
-      <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="hidden lg:inline text-[10px] text-white underline opacity-70">
-        Rates by Exchange Rate API
+      <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="whitespace-nowrap text-[9px] text-white underline opacity-70">
+        Rates by ExchangeRate-API
       </a>
     </div>
   );
