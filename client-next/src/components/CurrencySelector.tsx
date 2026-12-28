@@ -18,7 +18,7 @@ export default function CurrencySelector() {
           <option key={c} value={c}>{c}</option>
         ))}
       </select>
-      <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="text-xs underline opacity-70">
+      <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="hidden lg:inline text-[10px] text-white underline opacity-70">
         Rates by Exchange Rate API
       </a>
     </div>

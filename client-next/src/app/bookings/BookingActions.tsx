@@ -25,33 +25,10 @@ export default function BookingActions({ bookingId, canPay, canCancel }: Booking
     window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
   };
 
-  const pay = async () => {
-    setError("");
+  // Payment starts on the checkout page
+  const pay = () => {
     setBusy("pay");
-    try {
-      const res = await fetch("/api/v1/payments/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ booking_id: bookingId }),
-      });
-      if (res.status === 401) return goToLogin();
-      if (!res.ok) {
-        setError(await readDetail(res));
-        setBusy(null);
-        return;
-      }
-      const data = await res.json();
-      if (typeof data?.url !== "string") {
-        setError("The payment page is unavailable right now. Please try again.");
-        setBusy(null);
-        return;
-      }
-      // Keep the button disabled while the browser leaves for Stripe
-      window.location.assign(data.url);
-    } catch {
-      setError("Could not reach the server. Please try again.");
-      setBusy(null);
-    }
+    window.location.assign(`/checkout?bookingId=${encodeURIComponent(bookingId)}`);
   };
 
   const cancel = async () => {

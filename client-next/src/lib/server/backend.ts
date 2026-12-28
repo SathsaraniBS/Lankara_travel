@@ -56,3 +56,9 @@ export function toList<T>(data: unknown): T[] {
   }
   return [];
 }
+
+// Login token from the httpOnly cookie, used by the session proxy route
+export async function getAuthToken(): Promise<string | undefined> {
+  const store = await cookies();
+  return store.get(AUTH_COOKIE)?.value;
+}

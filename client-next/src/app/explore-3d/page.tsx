@@ -178,7 +178,7 @@ export default function Explore3DPage() {
       if (intersects.length > 0) {
         const dest = intersects[0].object.parent?.userData;
         if (dest) {
-          updateUI(dest);
+          updateUI(dest as Parameters<typeof updateUI>[0]);
           focusCamera(dest.pos);
         }
       }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 import Navbar from "@/components/layout/Navbar";
 
 export const metadata: Metadata = {
@@ -15,8 +16,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <Navbar />
-        <main>{children}</main>
+        <CurrencyProvider>
+          <Navbar />
+          <main>{children}</main>
+        </CurrencyProvider>
       </body>
     </html>
   );

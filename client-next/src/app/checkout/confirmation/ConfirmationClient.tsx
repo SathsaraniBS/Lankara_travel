@@ -133,7 +133,7 @@ export default function ConfirmationClient(props: ConfirmationClientProps) {
 
           <div>
             <span className="text-gray-400 block text-[10px] font-bold uppercase">Payment</span>
-            <span className="font-medium text-gray-800">{paid ? "Paid by card (Stripe)" : "Not confirmed yet"}</span>
+            <span className="font-medium text-gray-800">{paid ? "Paid online (PayHere)" : "Not confirmed yet"}</span>
           </div>
         </div>
 

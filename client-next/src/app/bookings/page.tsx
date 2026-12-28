@@ -28,7 +28,7 @@ export default async function BookingsPage() {
 
   const now = new Date();
   const bookings = toList<ApiBooking>(data).map((b) => toBookingView(b, now));
-  const currency = process.env.PAYMENT_CURRENCY ?? "usd";
+  const currency = process.env.PAYMENT_CURRENCY ?? "lkr";
 
   return (
     <div className="min-h-screen bg-[#faf9f6] text-slate-800 font-sans flex flex-col justify-between">

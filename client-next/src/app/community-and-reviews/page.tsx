@@ -55,7 +55,7 @@ interface Story {
   is_liked_by_me?: boolean;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "").replace(/\/api$/, "");
 
 export default function CommunityAndReviewsPage() {
   const [stats, setStats] = useState<CommunityStats | null>(null);

@@ -1,11 +1,11 @@
 import React from "react";
 import PackagesClient, { PackageItem } from "./PackagesClient";
 
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { API_ORIGIN } from "@/lib/server/backend";
 
 async function getPackages(): Promise<PackageItem[]> {
   try {
-    const res = await fetch(`${FASTAPI_URL}/api/packages`, {
+    const res = await fetch(`${API_ORIGIN}/api/packages`, {
       next: { revalidate: 60 }, 
     });
 
