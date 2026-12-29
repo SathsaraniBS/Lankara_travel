@@ -72,6 +72,9 @@ export default function Navbar() {
   // so hide it from the list when logged in to avoid a duplicate item.
   const mobileNavLinks = navLinks.filter((link) => !(token && link.to === "/profile"));
 
+  // The dashboard has its own header
+  if (pathname?.startsWith("/dashboard")) return null;
+
   return (
     <nav className="fixed top-0 left-0 w-full h-20 flex items-center z-50 bg-gradient-to-b from-black/70 via-black/40 to-transparent backdrop-blur-[2px]">
       <div className="flex items-center justify-between h-20 max-w-[1500px] w-full mx-auto px-5">
