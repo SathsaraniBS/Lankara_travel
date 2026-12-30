@@ -55,7 +55,8 @@ interface Story {
   is_liked_by_me?: boolean;
 }
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "").replace(/\/api$/, "");
+// Same-origin proxy adds the login token from the cookie
+const API_BASE_URL = "";
 
 export default function CommunityAndReviewsPage() {
   const [stats, setStats] = useState<CommunityStats | null>(null);
@@ -114,13 +115,11 @@ export default function CommunityAndReviewsPage() {
     setSubmitError("");
 
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`${API_BASE_URL}/api/v1/community/reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+                  },
         body: JSON.stringify({
           rating: selectedRating,
           comment: comment,
@@ -148,12 +147,10 @@ export default function CommunityAndReviewsPage() {
 
   const handleToggleLike = async (storyId: string) => {
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`${API_BASE_URL}/api/v1/community/stories/${storyId}/like`, {
         method: "POST",
         headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+                  },
       });
 
       if (res.ok) {
@@ -206,28 +203,28 @@ export default function CommunityAndReviewsPage() {
                 <div className="flex flex-col items-center text-center">
                   <Users className="w-5 h-5 text-amber-400 mb-1" />
                   <span className="font-bold text-base text-white">
-                    {stats ? `${(stats.total_travellers / 1000).toFixed(0)}K+` : "12K+"}
+                    {stats ? stats.total_travellers : "-"}
                   </span>
                   <span className="text-[11px] text-slate-300">Happy Travellers</span>
                 </div>
                 <div className="flex flex-col items-center text-center border-l border-white/10">
                   <Star className="w-5 h-5 text-amber-400 mb-1 fill-amber-400" />
                   <span className="font-bold text-base text-white">
-                    {stats ? `${stats.average_rating}/5` : "4.8/5"}
+                    {stats?.total_reviews ? `${stats.average_rating}/5` : "-"}
                   </span>
                   <span className="text-[11px] text-slate-300">Average Rating</span>
                 </div>
                 <div className="flex flex-col items-center text-center border-l border-white/10">
                   <Camera className="w-5 h-5 text-amber-400 mb-1" />
                   <span className="font-bold text-base text-white">
-                    {stats ? `${(stats.total_photos_stories / 1000).toFixed(0)}K+` : "8K+"}
+                    {stats ? stats.total_photos_stories : "-"}
                   </span>
                   <span className="text-[11px] text-slate-300">Photos & Stories</span>
                 </div>
                 <div className="flex flex-col items-center text-center border-l border-white/10">
                   <Compass className="w-5 h-5 text-amber-400 mb-1" />
                   <span className="font-bold text-base text-white">
-                    {stats ? `${(stats.active_members / 1000).toFixed(0)}K+` : "3K+"}
+                    {stats ? stats.active_members : "-"}
                   </span>
                   <span className="text-[11px] text-slate-300">Active Members</span>
                 </div>
@@ -273,23 +270,17 @@ export default function CommunityAndReviewsPage() {
                   <Star className="w-8 h-8 text-amber-400 fill-amber-400" />
                   <div>
                     <div className="text-3xl font-extrabold text-slate-800">
-                      {stats?.average_rating || 4.8}
+                      {stats?.total_reviews ? stats.average_rating : "-"}
                       <span className="text-lg text-slate-400 font-normal">/5</span>
                     </div>
                     <div className="text-xs text-slate-500">
-                      Based on {stats?.total_reviews || "2,340+"} reviews
+                      Based on {stats?.total_reviews ?? 0} reviews
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-6 space-y-2.5">
-                  {(stats?.breakdown || [
-                    { stars: 5, percentage: "78%" },
-                    { stars: 4, percentage: "16%" },
-                    { stars: 3, percentage: "4%" },
-                    { stars: 2, percentage: "1%" },
-                    { stars: 1, percentage: "1%" },
-                  ]).map((row) => (
+                  {(stats?.breakdown || []).map((row) => (
                     <div key={row.stars} className="flex items-center gap-2 text-xs text-slate-600">
                       <span className="w-3 text-right font-medium">{row.stars}★</span>
                       <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
@@ -876,7 +867,7 @@ export default function CommunityAndReviewsPage() {
               Get inspired by our community, read authentic reviews, and start planning your Sri Lankan journey today.
             </p>
             <Link
-              href="/plan-trip"
+              href="/planning-a-trip"
               className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs px-6 py-3 rounded-full transition-colors shadow-lg cursor-pointer"
             >
               Plan My Trip <ArrowRight className="w-4 h-4" />
