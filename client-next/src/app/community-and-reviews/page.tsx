@@ -58,6 +58,18 @@ interface Story {
 // Same-origin proxy adds the login token from the cookie
 const API_BASE_URL = "";
 
+// A user's own photo, otherwise the first letter of their name
+function Avatar({ name, url, size }: { name: string; url?: string; size: number }) {
+  if (url) {
+    return <Image unoptimized src={url} alt={name} width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
+  return (
+    <span aria-hidden="true" className="flex shrink-0 items-center justify-center rounded-full bg-emerald-800 font-bold text-white" style={{ width: size, height: size, fontSize: size / 2 }}>
+      {name.trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
 export default function CommunityAndReviewsPage() {
   const [stats, setStats] = useState<CommunityStats | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -313,13 +325,7 @@ export default function CommunityAndReviewsPage() {
                   <div key={rev.id} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                     <div className="p-4">
                       <div className="flex items-center gap-2.5 mb-3">
-                        <Image
-                          src={rev.user.avatar_url || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150"}
-                          alt={rev.user.full_name}
-                          width={36}
-                          height={36}
-                          className="rounded-full object-cover"
-                        />
+                        <Avatar name={rev.user.full_name} url={rev.user.avatar_url} size={36} />
                         <div>
                           <h4 className="text-xs font-bold text-slate-800">{rev.user.full_name}</h4>
                           <span className="text-[10px] text-slate-400 block">{rev.user.country || "Explorer"}</span>
@@ -335,12 +341,17 @@ export default function CommunityAndReviewsPage() {
                       </p>
                     </div>
                     <div className="relative h-24 w-full mt-2">
-                      <Image
-                        src={rev.image_url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=600"}
+                      {rev.image_url ? (
+<Image
+unoptimized
+src={rev.image_url}
                         alt={rev.location_name || "Sri Lanka"}
                         fill
                         className="object-cover"
                       />
+) : (
+<div className="h-full w-full bg-emerald-900/80" />
+)}
                       <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[9px] flex items-center justify-between">
                         <span>📍 {rev.location_name || "Sri Lanka"}</span>
                         <span className="opacity-75">{new Date(rev.created_at).toLocaleDateString()}</span>
@@ -349,122 +360,8 @@ export default function CommunityAndReviewsPage() {
                   </div>
                 ))
               ) : (
-                <>
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-                    <div className="p-4">
-                      <div className="flex items-center gap-2.5 mb-3">
-                        <Image
-                          src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150"
-                          alt="Emma Wilson"
-                          width={36}
-                          height={36}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h4 className="text-xs font-bold text-slate-800">Emma Wilson</h4>
-                          <span className="text-[10px] text-slate-400 block">United Kingdom</span>
-                          <div className="flex text-amber-400 mt-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className="w-2.5 h-2.5 fill-amber-400" />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-relaxed italic">
-                        "Lankara Travels made our Sri Lanka trip unforgettable! The itinerary was perfectly planned."
-                      </p>
-                    </div>
-                    <div className="relative h-24 w-full mt-2">
-                      <Image
-                        src="/images/mirissa beach.jpg"
-                        alt="Mirissa Beach"
-                        fill
-                        className="object-cover"
-                      />
-                      <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[9px] flex items-center justify-between">
-                        <span>📍 Mirissa Beach</span>
-                        <span className="opacity-75">12 Apr 2025</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-                    <div className="p-4">
-                      <div className="flex items-center gap-2.5 mb-3">
-                        <Image
-                          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150"
-                          alt="James Carter"
-                          width={36}
-                          height={36}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h4 className="text-xs font-bold text-slate-800">James Carter</h4>
-                          <span className="text-[10px] text-slate-400 block">Australia</span>
-                          <div className="flex text-amber-400 mt-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className="w-2.5 h-2.5 fill-amber-400" />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-relaxed italic">
-                        "Amazing experience! The app was super easy to use and customer support was always there."
-                      </p>
-                    </div>
-                    <div className="relative h-24 w-full mt-2">
-                      <Image
-                        src="/images/sigiriya.jpg"
-                        alt="Sigiriya"
-                        fill
-                        className="object-cover"
-                      />
-                      <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[9px] flex items-center justify-between">
-                        <span>📍 Sigiriya</span>
-                        <span className="opacity-75">5 Apr 2025</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-                    <div className="p-4">
-                      <div className="flex items-center gap-2.5 mb-3">
-                        <Image
-                          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150"
-                          alt="Sophia Lee"
-                          width={36}
-                          height={36}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h4 className="text-xs font-bold text-slate-800">Sophia Lee</h4>
-                          <span className="text-[10px] text-slate-400 block">Canada</span>
-                          <div className="flex text-amber-400 mt-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className="w-2.5 h-2.5 fill-amber-400" />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-relaxed italic">
-                        "We loved the cultural experiences and local food recommendations. Every moment felt special!"
-                      </p>
-                    </div>
-                    <div className="relative h-24 w-full mt-2">
-                      <Image
-                        src="/images/Kandy6.jpg"
-                        alt="Kandy"
-                        fill
-                        className="object-cover"
-                      />
-                      <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[9px] flex items-center justify-between">
-                        <span>📍 Kandy</span>
-                        <span className="opacity-75">28 Mar 2025</span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
+                <p className="col-span-full text-sm text-slate-500">No reviews yet. Be the first to write one.</p>
+)}
             </div>
 
             {/* Share Your Travel Story Sidebar Card */}
@@ -538,7 +435,8 @@ export default function CommunityAndReviewsPage() {
                   <div>
                     <div className="relative h-48 w-full overflow-hidden">
                       <Image
-                        src={story.cover_image_url || "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&q=80&w=600"}
+                        unoptimized
+src={story.cover_image_url || "/images/unawatuna.jpg"}
                         alt={story.title}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -554,13 +452,7 @@ export default function CommunityAndReviewsPage() {
                     </div>
                     <div className="p-4">
                       <div className="flex items-center gap-2 mb-2">
-                        <Image
-                          src={story.author.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100"}
-                          alt={story.author.full_name}
-                          width={24}
-                          height={24}
-                          className="rounded-full object-cover"
-                        />
+                        <Avatar name={story.author.full_name} url={story.author.avatar_url} size={24} />
                         <div>
                           <h5 className="text-[11px] font-bold text-slate-800">{story.author.full_name}</h5>
                           <p className="text-[9px] text-slate-400">{story.author.country || "Sri Lanka"}</p>
@@ -586,192 +478,8 @@ export default function CommunityAndReviewsPage() {
                 </div>
               ))
             ) : (
-              <>
-                <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden">
-                      <Image
-                        src="/images/ella.jpg"
-                        alt="Ella"
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <button className="absolute top-3 right-3 bg-white/80 backdrop-blur-md p-1.5 rounded-full hover:bg-white text-slate-600 hover:text-red-500 transition-colors cursor-pointer">
-                        <Heart className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Image
-                          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100"
-                          alt="Nethmi Perera"
-                          width={24}
-                          height={24}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h5 className="text-[11px] font-bold text-slate-800">Nethmi Perera</h5>
-                          <p className="text-[9px] text-slate-400">Sri Lanka</p>
-                        </div>
-                      </div>
-                      <h3 className="font-bold text-sm text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors">
-                        Ella - A 2 Day Getaway
-                      </h3>
-                      <p className="text-xs text-slate-500 line-clamp-2">
-                        From hikes to tea fields, Ella never gets old. Here's my short guide to making the most of 2 days!
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-4 pb-4 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> 286</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> 24</span>
-                    </div>
-                    <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium text-[10px]">
-                      Hiking
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden">
-                      <Image
-                        src="/images/mirissa.webp"
-                        alt="Mirissa"
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <button className="absolute top-3 right-3 bg-white/80 backdrop-blur-md p-1.5 rounded-full hover:bg-white text-slate-600 hover:text-red-500 transition-colors cursor-pointer">
-                        <Heart className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Image
-                          src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&q=80&w=100"
-                          alt="Ravi Silva"
-                          width={24}
-                          height={24}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h5 className="text-[11px] font-bold text-slate-800">Ravi Silva</h5>
-                          <p className="text-[9px] text-slate-400">Sri Lanka</p>
-                        </div>
-                      </div>
-                      <h3 className="font-bold text-sm text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors">
-                        Unforgettable Mirissa
-                      </h3>
-                      <p className="text-xs text-slate-500 line-clamp-2">
-                        Whale watching, beach vibes and great food. Mirissa is a must-visit for every traveller!
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-4 pb-4 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> 412</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> 36</span>
-                    </div>
-                    <span className="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-medium text-[10px]">
-                      Beaches
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden">
-                      <Image
-                        src="/images/safari-trip.jpg"
-                        alt="Yala Safari"
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <button className="absolute top-3 right-3 bg-white/80 backdrop-blur-md p-1.5 rounded-full hover:bg-white text-slate-600 hover:text-red-500 transition-colors cursor-pointer">
-                        <Heart className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Image
-                          src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&q=80&w=100"
-                          alt="Chamara Wijesinghe"
-                          width={24}
-                          height={24}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h5 className="text-[11px] font-bold text-slate-800">Chamara Wijesinghe</h5>
-                          <p className="text-[9px] text-slate-400">Sri Lanka</p>
-                        </div>
-                      </div>
-                      <h3 className="font-bold text-sm text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors">
-                        Wildlife Safari at Yala
-                      </h3>
-                      <p className="text-xs text-slate-500 line-clamp-2">
-                        Saw so many elephants and leopards! It was an incredible experience and totally worth it.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-4 pb-4 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> 358</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> 18</span>
-                    </div>
-                    <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium text-[10px]">
-                      Wildlife
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between">
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden">
-                      <Image
-                        src="/images/Kandy.jpg"
-                        alt="Kandy"
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <button className="absolute top-3 right-3 bg-white/80 backdrop-blur-md p-1.5 rounded-full hover:bg-white text-slate-600 hover:text-red-500 transition-colors cursor-pointer">
-                        <Heart className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Image
-                          src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100"
-                          alt="Isuru Fernando"
-                          width={24}
-                          height={24}
-                          className="rounded-full object-cover"
-                        />
-                        <div>
-                          <h5 className="text-[11px] font-bold text-slate-800">Isuru Fernando</h5>
-                          <p className="text-[9px] text-slate-400">Sri Lanka</p>
-                        </div>
-                      </div>
-                      <h3 className="font-bold text-sm text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors">
-                        Kandy Cultural Vibes
-                      </h3>
-                      <p className="text-xs text-slate-500 line-clamp-2">
-                        The Temple of the Tooth and the cultural show were highlights of our trip. Truly magical!
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-4 pb-4 flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> 271</span>
-                      <span className="flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> 15</span>
-                    </div>
-                    <span className="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-medium text-[10px]">
-                      Culture
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
+              <p className="col-span-full text-sm text-slate-500">No travel stories yet.</p>
+)}
           </div>
         </section>
 

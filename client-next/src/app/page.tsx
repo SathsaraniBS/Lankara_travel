@@ -24,7 +24,7 @@ export default function HomePage() {
 
           {/* Handpicked Hotels Card */}
           <Link 
-            href="/Hotels" 
+            href="/hotels" 
             className="text-center p-6 flex flex-col items-center rounded-2xl transition duration-300 hover:bg-slate-800/50 hover:scale-105 group cursor-pointer"
           >
             <div className="p-4 bg-emerald-500/10 rounded-2xl text-emerald-400 mb-4 group-hover:bg-emerald-500/20 transition">
