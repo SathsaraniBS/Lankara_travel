@@ -129,7 +129,14 @@ export default function CommunityAndReviewsPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to post review. Please make sure you are logged in.");
+        // Login expired: the navbar can still look signed in, so sign in again
+        if (res.status === 401) {
+          window.location.assign("/login?next=/community-and-reviews");
+          throw new Error("Your login has expired. Please sign in again.");
+        }
+        const body = await res.json().catch(() => null);
+        const detail = typeof body?.detail === "string" ? body.detail : "";
+        throw new Error(`Failed to post review (${res.status}). ${detail}`);
       }
 
       const newReview = await res.json();
@@ -919,7 +926,7 @@ export default function CommunityAndReviewsPage() {
                   value={locationName}
                   onChange={(e) => setLocationName(e.target.value)}
                   placeholder="Where did you go?"
-                  className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full text-xs text-slate-800 placeholder:text-slate-400 bg-white px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -932,7 +939,7 @@ export default function CommunityAndReviewsPage() {
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full text-xs text-slate-800 placeholder:text-slate-400 bg-white px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -945,7 +952,7 @@ export default function CommunityAndReviewsPage() {
                   onChange={(e) => setComment(e.target.value)}
                   rows={4}
                   placeholder="Tell us about your trip, guide, or experience..."
-                  className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full text-xs text-slate-800 placeholder:text-slate-400 bg-white px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
