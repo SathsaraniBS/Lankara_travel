@@ -141,6 +141,9 @@ export default function CommunityAndReviewsPage() {
 
       const newReview = await res.json();
       setReviews((prev) => [newReview, ...prev.slice(0, 2)]);
+      // Rating totals changed, so load them again
+      const statsRes = await fetch(`${API_BASE_URL}/api/v1/community/stats`, { cache: "no-store" });
+      if (statsRes.ok) setStats(await statsRes.json());
       setIsModalOpen(false);
       setComment("");
       setLocationName("");
