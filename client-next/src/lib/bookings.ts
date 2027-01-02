@@ -176,7 +176,7 @@ export function toBookingView(b: ApiBooking, now: Date = new Date()): BookingVie
     phase,
     paid: b.payment_status === "succeeded",
     imageUrl: imageForCity(hotel ? hotel.city : flight?.destination_city),
-    rebookHref: hotel ? "/Hotels" : "/flights",
+    rebookHref: hotel ? "/hotels" : "/flights",
     canPay: phase === "pending",
     canCancel: phase === "pending",
   };

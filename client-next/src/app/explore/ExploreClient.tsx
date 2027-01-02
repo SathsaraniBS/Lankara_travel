@@ -168,7 +168,7 @@ const HUB_LINKS = [
   {
     title: "Hotels",
     desc: "Boutique stays & beach resorts",
-    href: "/Hotels",
+    href: "/hotels",
     icon: Building2,
     color: "text-amber-400 bg-amber-950/50 border-amber-800/50",
   },

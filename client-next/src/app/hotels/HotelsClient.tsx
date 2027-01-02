@@ -46,6 +46,10 @@ interface HotelsClientProps {
   initialHotels: HotelItem[];
 }
 
+// A date this many days from today, as YYYY-MM-DD
+const daysFromNow = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
 export default function HotelsClient({ initialHotels }: HotelsClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -59,10 +63,10 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
     searchParams.get("destination") || ""
   );
   const [checkIn, setCheckIn] = useState(
-    searchParams.get("checkIn") || "2026-04-12"
+    searchParams.get("checkIn") || daysFromNow(30)
   );
   const [checkOut, setCheckOut] = useState(
-    searchParams.get("checkOut") || "2026-04-16"
+    searchParams.get("checkOut") || daysFromNow(34)
   );
   const [guests, setGuests] = useState(
     searchParams.get("guests") || "2 Adults, 0 Children"
@@ -127,8 +131,8 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
   const clearAllFilters = () => {
     setDestination("");
     setAppliedDestination("");
-    setCheckIn("2026-04-12");
-    setCheckOut("2026-04-16");
+    setCheckIn(daysFromNow(30));
+    setCheckOut(daysFromNow(34));
     setGuests("2 Adults, 0 Children");
     setMaxPrice(100000);
     setSelectedStars([]);
@@ -167,7 +171,7 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
         if (!matchesDest) return false;
       }
 
-      if ((hotel.price_lkr || 0) > maxPrice) return false;
+      if (maxPrice < 100000 && (hotel.price_lkr || 0) > maxPrice) return false;
       if (selectedStars.length > 0 && !selectedStars.includes(hotel.stars)) return false;
       if (selectedTypes.length > 0 && !selectedTypes.includes(hotel.type)) return false;
 
@@ -445,6 +449,7 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
                           <Image
                             src={currentImage}
                             alt={hotel.title || "Hotel"}
+                            unoptimized
                             fill
                             className="object-cover transition duration-300 group-hover:scale-105"
                           />
