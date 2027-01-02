@@ -10,10 +10,6 @@ import {
   Search,
   Calendar,
   Users,
-  Award,
-  ShieldCheck,
-  CheckCircle2,
-  Headphones,
   SlidersHorizontal,
   Wifi,
   Waves,
@@ -240,21 +236,6 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
               <p className="text-gray-200 text-xs sm:text-sm font-light leading-relaxed">
                 From luxury resorts to cozy boutique hotels, discover the best places to stay across the island.
               </p>
-
-              <div className="flex flex-wrap gap-4 pt-3 text-[11px] font-semibold text-white">
-                <span className="flex items-center gap-1">
-                  <Award size={14} className="text-amber-400" /> Top Rated Hotels
-                </span>
-                <span className="flex items-center gap-1">
-                  <ShieldCheck size={14} className="text-amber-400" /> Best Price Guarantee
-                </span>
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 size={14} className="text-amber-400" /> Verified Properties
-                </span>
-                <span className="flex items-center gap-1">
-                  <Headphones size={14} className="text-amber-400" /> 24/7 Support
-                </span>
-              </div>
             </div>
 
             <div className="hidden md:block text-right text-amber-300 font-serif italic text-lg leading-snug">
@@ -478,7 +459,8 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
                                 <h3 className="text-base font-bold text-gray-900">
                                   {hotel.title}
                                 </h3>
-                                <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold mt-0.5">
+                                {hotel.reviews_count > 0 ? (
+<div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold mt-0.5">
                                   <div className="flex">
                                     {[...Array(5)].map((_, i) => (
                                       <Star
@@ -498,6 +480,9 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
                                     reviews)
                                   </span>
                                 </div>
+) : (
+<p className="mt-0.5 text-xs text-gray-400">No reviews yet</p>
+)}
                               </div>
 
                               <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full">
