@@ -110,7 +110,7 @@ export default function AssistantPage() {
               {plan.hotels.map((h) => (
                 <p key={h.id}>{h.name}, {h.location}: <Price amount={h.price_lkr} /> per night</p>
               ))}
-              <Link href="/Hotels" className="text-sm text-sky-600 underline">View all hotels</Link>
+              <Link href="/hotels" className="text-sm text-sky-600 underline">View all hotels</Link>
             </div>
 
             <div className={card}>

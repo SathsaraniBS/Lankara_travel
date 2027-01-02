@@ -32,6 +32,8 @@ from routers.assistant import router as assistant_router
 from routers.payhere import router as payhere_router
 from routers.community import router as community_router
 from routers.about import about_router 
+from routers import live_hotels
+
 
 app = FastAPI(
     title="Lankara Travel API",
@@ -90,7 +92,7 @@ app.include_router(community_router)
 app.include_router(payhere_router)
 app.include_router(assistant_router)
 app.include_router(currency_router)
-
+app.include_router(live_hotels.router)
 @app.get("/")
 async def root():
     return {"message": "Welcome to Lankara Travel API"}

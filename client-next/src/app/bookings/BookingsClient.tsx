@@ -164,7 +164,7 @@ export default function BookingsClient({ bookings, currency }: BookingsClientPro
                 <p className="text-xs text-gray-500">Find a place to stay or a flight and your bookings will appear here.</p>
                 <div className="flex items-center justify-center gap-2">
                   <Link
-                    href="/Hotels"
+                    href="/hotels"
                     className="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs rounded-xl transition"
                   >
                     Browse hotels
@@ -298,7 +298,7 @@ export default function BookingsClient({ bookings, currency }: BookingsClientPro
 
               <div className="space-y-2">
                 {[
-                  { title: "Book a Hotel", desc: "Find the perfect stay", href: "/Hotels", icon: HotelIcon },
+                  { title: "Book a Hotel", desc: "Find the perfect stay", href: "/hotels", icon: HotelIcon },
                   { title: "Book a Flight", desc: "Fly to your next destination", href: "/flights", icon: Plane },
                   { title: "Plan a Trip", desc: "Build your itinerary", href: "/planning-a-trip", icon: Compass },
                 ].map((item) => {
