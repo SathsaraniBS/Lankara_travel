@@ -13,14 +13,15 @@ Hosting:       Vercel (FE) + Railway/Render (FastAPI + Celery workers)bash
 
 # Lankara Travels
 
-A full-stack travel and tourism web application for Sri Lanka, with hotel and flight bookings, online payments (sandbox), community reviews and a natural-language trip planner.
+A full-stack travel booking web application for Sri Lanka, with hotel and flight bookings, sandbox payments, traveller reviews and a natural-language trip planner.
 
 ## Features
 
 - **Trip planner:** describe a trip in plain language and get a day-by-day plan. Hotels, flights and prices come from the database, never from a language model. An LLM (optional) is used only to read the request; without an API key a rule-based parser is used.
+- **Live hotel data:** a backend router fetches Sri Lankan hotels from LiteAPI.
 - **Bookings:** hotel and flight bookings with a "My Bookings" page and a user dashboard.
 - **Payments:** PayHere **sandbox** checkout. The payment hash is generated on the server, and a booking is confirmed only after the signature, currency and amount of PayHere's notification are verified.
-- **Currency converter:** prices can be displayed in other currencies. Payments are always charged in LKR.
+- **Currency converter:** prices on supported pages can be shown in other currencies. Payments are charged in LKR.
 - **Community:** traveller reviews with ratings calculated from stored data.
 - **Accounts:** JWT authentication and admin-only write endpoints.
 
@@ -31,7 +32,7 @@ A full-stack travel and tourism web application for Sri Lanka, with hotel and fl
 | Frontend | Next.js, TypeScript, Tailwind CSS |
 | Backend | FastAPI, async SQLAlchemy, Alembic |
 | Database | PostgreSQL |
-| Integrations | PayHere (sandbox), ExchangeRate-API, Anthropic API (optional) |
+| Integrations | PayHere (sandbox), LiteAPI, ExchangeRate-API, Anthropic API (optional) |
 
 ## Getting started
 
@@ -53,6 +54,7 @@ DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@localhost:5432/lankara_travel
 SECRET_KEY=a-long-random-string
 
 # Optional
+LITEAPI_KEY=
 PAYHERE_MERCHANT_ID=
 PAYHERE_MERCHANT_SECRET=
 PAYHERE_NOTIFY_BASE=
@@ -87,7 +89,7 @@ PayHere cannot reach `localhost`. Run `ngrok http 8000`, set `PAYHERE_NOTIFY_BAS
 ## Known limitations
 
 - Payments run in sandbox mode only.
-- Flight and hotel data is sample data stored in the database, not a live provider API.
+- The trip planner and bookings use data stored in the database, which includes sample records.
 - Visa rules and opening hours are not verified by the trip planner.
 - There is no automated test suite yet.
 
